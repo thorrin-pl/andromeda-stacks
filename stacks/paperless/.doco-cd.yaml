@@ -1,0 +1,3 @@
+compose_files:
+  - compose.yaml
+  - compose.override.yaml

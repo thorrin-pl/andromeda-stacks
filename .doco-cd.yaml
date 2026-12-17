@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://doco.cd/latest/schemas/deploy.schema.json
+name: doco-cd
+working_dir: doco-cd
+compose_files:
+  - compose.yaml
+---
+working_dir: stacks/
+auto_discovery:
+  enabled: true
+  depth: 1
+env_files:
+  - ../global.sops.env
+  - .env

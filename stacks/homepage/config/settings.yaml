@@ -1,0 +1,52 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/latest/configs/settings
+
+# providers:
+  # openweathermap: openweathermapapikey
+  # weatherapi: weatherapiapikey
+
+background:
+  image: /images/background.jpg
+  # image: https://images.unsplash.com/photo-1502790671504-542ad42d5189?auto=format&fit=crop&w=2560&q=80
+  # image: https://unsplash.com/photos/LI748t0BK8w/download?ixid=M3wxMjA3fDB8MXxhbGx8fHx8fHx8fHwxNzAyNzYxNDU3fA&force=true&w=1920
+  blur: sm
+
+cardBlur: sm # sm, "", md, etc... see https://tailwindcss.com/docs/backdrop-blur
+
+theme: dark # or light
+
+color: slate
+
+statusStyle: "dot" # "" | dot | basic
+
+bookmarksStyle: icons
+
+headerStyle: boxed
+
+# Hide the visible API error messages either globally in settings.yaml:
+hideErrors: true
+
+# By default the release version is displayed at the bottom of the page.
+# To hide this, use the hideVersion setting, like so:
+hideVersion: true
+
+useEqualHeights: true
+
+# Wspólny szablon dla grup (dowolna nazwa klucza ignorowana przez Homepage)
+x-group-defaults: &group_defaults
+  header: false
+  style: row
+  columns: 3
+
+layout:
+  base:
+    <<: *group_defaults
+  core:
+    <<: *group_defaults
+  multimedia:
+    <<: *group_defaults
+  docs:
+    <<: *group_defaults
+  tools:
+    <<: *group_defaults

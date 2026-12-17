@@ -1,0 +1,37 @@
+name: ps3netsrv
+
+services:
+  ps3netsrv:
+    image: shawly/ps3netsrv:latest
+    container_name: ps3netsrv
+    restart: unless-stopped
+    tty: true
+    security_opt: [ no-new-privileges:true ]
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      # Dopasuj do UID/GID właściciela plików na Asustorze (często 1000:100)
+      # PUID: 1000
+      # PGID: 100
+      # Opcjonalnie: ogranicz dostęp tylko do IP konsoli PS3 (np. 10.0.20.50 lub podsieci 10.0.20.*)
+      # PS3NETSRV_WHITELIST: "10.0.20.*"
+      # Opcjonalnie: odkomentuj, jeśli masz ogromną bibliotekę i healthcheck ma sprawdzać tylko port
+      # PS3NETSRV_SKIP_CHECKS: "true"
+    ports:
+      - "38008:38008/tcp" # ps3netsrv używa surowego TCP (nie HTTP), więc nie przepuszczasz go przez Traefika
+    volumes:
+      - type: volume
+        source: ps3_games
+        target: /games
+        read_only: true
+        volume:
+          nocopy: true
+    cpus: 1.0
+    mem_limit: 256m
+
+volumes:
+  ps3_games:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,ro,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/games/PS3"

@@ -1,0 +1,123 @@
+name: audiobookshelf
+services:
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:latest
+    container_name: audiobookshelf
+    restart: unless-stopped
+    security_opt: [ no-new-privileges:true ]
+    networks: [ default, proxy ]
+    # ports:
+    #   - 8078:80
+
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+
+    volumes:
+      - config:/config
+      - metadata:/metadata
+
+      - type: volume
+        source: backups
+        target: /backups
+        volume:
+          nocopy: true  # Zapobiega kopiowaniu plików startowych z obrazu na NFS
+
+      - type: volume
+        source: audiobooks
+        target: /audiobooks
+        volume:
+          nocopy: true  # Zapobiega kopiowaniu plików startowych z obrazu na NFS
+
+      - type: volume
+        source: ebooks
+        target: /ebooks
+        read_only: true
+        volume:
+          nocopy: true
+
+      - type: volume
+        source: comics
+        target: /comics
+        # read_only: true
+        volume:
+          nocopy: true
+    
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.audiobookshelf.rule: Host(`audiobookshelf.${DOMAIN_NAME}`)
+      traefik.http.routers.audiobookshelf.entrypoints: websecure
+      traefik.http.routers.audiobookshelf.tls.certresolver: letsencrypt
+      traefik.http.services.audiobookshelf.loadbalancer.server.port: 80
+    
+      homepage.group: multimedia
+      homepage.name: audiobookshelf
+      homepage.icon: sh-audiobookshelf
+      homepage.href: https://audiobookshelf.${DOMAIN_NAME}
+      homepage.description: Audiobooks, ebooks, comics
+
+  # audioteka-abs:
+  #   image: lakafior/audioteka-abs:latest
+  #   restart: unless-stopped
+  #   security_opt: [ no-new-privileges:true ]
+  #   environment:
+  #     - LANGUAGE=pl
+  #     - ADD_AUDIOTEKA_LINK_TO_DESCRIPTION=true
+  #     - METADATA_CONCURRENCY=5
+  #   # ports:
+  #   #   - "3001:3001"
+  #   volumes:
+  #     - audioteka-abs:/app # tymczasowa naprawa aplikacji
+
+  abs-agg:
+    image: ghcr.io/vito0912/abs-agg:latest
+    restart: unless-stopped
+    security_opt: [ no-new-privileges:true ]
+    environment:
+      PORT: 3000
+      PROVIDER_WHITELIST: "audioteka,storytel"
+      ENABLE_CROSS_PROVIDER_ENRICHMENT: "true" # Opcjonalnie: uzupełnianie brakujących pól (np. serii, czasu trwania) między providerami z cache
+      # AUTH_TOKEN: "jakis_sekret" # Opcjonalnie: token autoryzacji (nie jest konieczny w zamkniętej sieci default)
+    volumes:
+      - abs-agg-data:/app/data
+
+  lubimyczytac-abs:
+    image: lakafior/lubimyczytac-abs:latest
+    restart: unless-stopped
+    security_opt: [ no-new-privileges:true ]
+    # ports:
+    #   - "3000:3000"
+
+networks:
+  default:
+  proxy:
+    external: true
+
+volumes:
+  abs-agg-data:
+  config:
+  metadata:
+  backups:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/Backup/apps-docker/audiobookshelf"
+  audiobooks:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/audiobooks"
+  ebooks:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/ebooks"
+  comics:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/comics"

@@ -1,0 +1,87 @@
+services:
+  navidrome:
+    container_name: navidrome
+    image: navidrome/navidrome:0.65.0
+    restart: unless-stopped
+    networks: [ proxy ]
+    
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      ND_LOGLEVEL: info
+      ND_CONFIGFILE: /data/navidrome.toml
+      ND_BASEURL: https://navidrome.${DOMAIN_NAME}  # Base URL to configure Navidrome behind a proxy
+      ND_SHAREURL: https://navidrome.${DOMAIN_NAME} # Base URL for shared links. Useful when your server address is not a public (ex: Tailscale)
+      ND_ENABLETRANSCODINGCONFIG: false # włącza możliwość konfiguracji transkodowania
+      ND_BACKUP_PATH: "/backups"        # folder kopii zapasowej
+      ND_BACKUP_SCHEDULE: "0 3 * * *"   # codziennie o 3:00 w nocy
+      ND_BACKUP_COUNT: 7                # retencja: trzyma 7 ostatnich kopii
+      ND_SCANNER_SCHEDULE: "@every 1h"   # lub np. "*/30 * * * *" albo "0 */2 * * *"
+      ND_SCANNER_WATCHERWAIT: "0"        # opcjonalnie: wyłącza inotify watcher
+    
+    volumes:
+      - data:/data
+
+      - type: volume
+        source: backups
+        target: /backups
+        volume:
+          nocopy: true  # Zapobiega kopiowaniu plików startowych z obrazu na NFS
+
+      - type: volume
+        source: music
+        target: /music
+        read_only: true
+        volume:
+          nocopy: true  # Zapobiega kopiowaniu plików startowych z obrazu na NFS
+      
+      - type: volume
+        source: mornye_inbox
+        target: /mornye
+        read_only: true
+        volume:
+          nocopy: true  # Zapobiega kopiowaniu plików startowych z obrazu na NFS
+    
+    ports:
+      - "4533:4533"   # Web UI / API (może być zamknięty w LAN jeśli tylko reverse proxy)
+      - "4534:4534"   # DLNA/UPnP
+      - "1900:1900"   # SSDP discovery
+    
+    
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.navidrome.rule: Host(`navidrome.${DOMAIN_NAME}`)
+      traefik.http.routers.navidrome.entrypoints: websecure
+      traefik.http.routers.navidrome.tls.certresolver: letsencrypt
+      traefik.http.services.navidrome.loadbalancer.server.port: 4533
+    
+      homepage.group: multimedia
+      homepage.name: navidrome
+      homepage.icon: navidrome
+      homepage.href: https://navidrome.${DOMAIN_NAME}
+      homepage.description: Music server
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  data:
+  backups:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/Backup/apps-docker/navidrome"
+  music:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/music"
+  mornye_inbox:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/mornye_inbox"

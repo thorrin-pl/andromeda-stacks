@@ -1,0 +1,102 @@
+name: hermes
+
+services:
+  # Bezpieczna bramka do Dockera (tylko odczyt stanu, logów i statystyk CPU/RAM)
+  docker-proxy:
+    image: lscr.io/linuxserver/socket-proxy:latest
+    container_name: hermes-docker-proxy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - CONTAINERS=1
+      - LOGS=1
+      - ALLOW_LOGS=1
+      - INFO=1
+      - IMAGES=1
+      - NETWORKS=1
+      - VOLUMES=1
+      - STATS=1
+      - TOP=1
+      - POST=0 # Całkowita blokada restartowania, zatrzymywania i usuwania kontenerów
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 64m
+    cpus: 0.2
+
+  # Główny kontener Hermes Agent
+  hermes-agent:
+    image: nousresearch/hermes-agent:latest
+    container_name: hermes
+    restart: unless-stopped
+    depends_on:
+      - docker-proxy
+    command: ["gateway"]
+    pid: "host" # Udostępnienie tablicy procesów hosta (tylko odczyt 'ps'/'top' dla UID 1000)
+    security_opt:
+      - no-new-privileges:true
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        export DISCORD_BOT_TOKEN="$$(cat /run/secrets/discord_bot_token)"
+        export GEMINI_API_KEY="$$(cat /run/secrets/gemini_api_key)"
+        usermod -aG adm hermes
+        exec /opt/hermes/docker/entrypoint-dispatch.sh "$$@"
+      - --
+    environment:
+      - TZ=${TZ:-Europe/Warsaw}
+      - DOCKER_HOST=tcp://docker-proxy:2375
+    env_file:
+      - hermes.env
+    secrets:
+      - discord_bot_token
+      - gemini_api_key
+    group_add:
+      - "4" # grupa 'adm' — właściciel /var/log/syslog i auth.log na Debianie
+    volumes:
+      - hermes_data:/opt/data # Dane Hermesa (MEMORY.md, skille, skrypty, baza SQLite) na lokalnym SSD
+      - /var/log:/host/var/log:ro # Logi systemowe Debiana (tylko do odczytu)
+    # Bezpieczne limity pod VM andromeda (4 vCPU / 12 GB RAM)
+    cpus: 2.0
+    mem_limit: 2048m
+    labels:
+      docker-volume-backup.stop-during-backup: "hermes"
+
+  backup:
+    image: offen/docker-volume-backup:v2
+    container_name: hermes-backup
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      BACKUP_CRON_EXPRESSION: "0 3 * * *"
+      BACKUP_FILENAME: "hermes-data-%Y-%m-%dT%H-%M-%S.tar.gz"
+      BACKUP_PRUNING_PREFIX: "hermes-data-"
+      BACKUP_RETENTION_DAYS: "7"
+      BACKUP_STOP_DURING_BACKUP_LABEL: "hermes"
+      BACKUP_EXCLUDE_REGEXP: '^/backup/data/(installs/[^/]+/(environments|pm-runtime)|cache/(uv|scratch))/' # wykluczenie z backupu doinstalowanych pakietów, runtime i cache
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - hermes_data:/backup/data:ro
+      - type: volume
+        source: backups
+        target: /archive
+        volume:
+          nocopy: true
+
+volumes:
+  hermes_data:
+  backups:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/Backup/apps-docker/hermes-andromeda"
+
+secrets:
+  discord_bot_token:
+    file: ./discord_bot_token.sops.secret
+  gemini_api_key:
+    file: ./gemini_api_key.sops.secret

@@ -1,0 +1,23 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/latest/configs/service-widgets
+
+- resources:
+    cpu: true
+    memory: true
+    disk: /
+
+# - search:
+#     provider: custom
+#     url: https://search.{{HOMEPAGE_VAR_DOMAIN_NAME}}/search?category_general=1&language=auto&time_range=&safesearch=0&theme=simple&q=
+#     target: _blank
+#     suggestionUrl: https://ac.ecosia.org/autocomplete?type=list&q= # Optional
+#     showSearchSuggestions: true # Optional
+
+- datetime:
+    text_size: sm # 4xl, 3xl, 2xl, xl, md, sm, xs
+    locale: pl
+    format:
+        dateStyle: short
+        timeStyle: short
+        hourCycle: h23

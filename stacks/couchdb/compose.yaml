@@ -1,0 +1,83 @@
+name: couchdb
+
+services:
+  couchdb:
+    image: couchdb:3
+    container_name: couchdb
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        cp /tmp/10-livesync.ini /opt/couchdb/etc/local.d/10-livesync.ini
+        export COUCHDB_PASSWORD="$$(cat /run/secrets/couchdb_password)"
+        exec tini -- /docker-entrypoint.sh "$$@"
+      - --
+    command: ["/opt/couchdb/bin/couchdb"]
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      COUCHDB_USER: thorrin
+    secrets:
+      - couchdb_password
+    volumes:
+      - couchdb_data:/opt/couchdb/data
+      - ./10-livesync.ini:/tmp/10-livesync.ini:ro
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.couchdb.rule: Host(`couchdb.${DOMAIN_NAME}`)
+      traefik.http.routers.couchdb.entrypoints: websecure
+      traefik.http.routers.couchdb.tls.certresolver: letsencrypt
+      traefik.http.routers.couchdb.middlewares: default-chain@docker
+      traefik.http.services.couchdb.loadbalancer.server.port: "5984"
+
+      homepage.group: docs
+      homepage.name: CouchDB
+      homepage.icon: sh-couchdb
+      homepage.href: https://couchdb.${DOMAIN_NAME}/_utils
+      homepage.description: Obsidian LiveSync backend
+
+      docker-volume-backup.stop-during-backup: "couchdb"
+
+  backup:
+    image: offen/docker-volume-backup:v2
+    container_name: couchdb-backup
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      BACKUP_CRON_EXPRESSION: "0 3 * * *"
+      BACKUP_FILENAME: "couchdb-data-%Y-%m-%dT%H-%M-%S.tar.gz"
+      BACKUP_PRUNING_PREFIX: "couchdb-data-"
+      BACKUP_RETENTION_DAYS: "7"
+      BACKUP_STOP_DURING_BACKUP_LABEL: "couchdb"
+    volumes:
+      - couchdb_data:/backup/data:ro
+      - type: volume
+        source: backups
+        target: /archive
+        volume:
+          nocopy: true
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  couchdb_data:
+  backups:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/Backup/apps-docker/couchdb"
+
+secrets:
+  couchdb_password:
+    file: ./couchdb_password.sops.secret

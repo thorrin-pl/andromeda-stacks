@@ -1,0 +1,30 @@
+services:
+  doco-cd:
+    image: ghcr.io/kimdre/doco-cd:0.141.1
+    container_name: doco-cd
+    restart: unless-stopped
+
+    environment:
+      TZ: "Europe/Warsaw"
+      LOG_LEVEL: "info"
+      SELF_UPDATE_ENABLED: "true"
+      SELF_UPDATE_STRATEGY: auto
+      POLL_CONFIG: |
+        - url: https://github.com/thorrin-pl/andromeda-stacks.git
+          reference: main
+          interval: 180s
+      SOPS_AGE_KEY_FILE: "/secrets/age.key"
+    
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - doco_cd_data:/data
+      - /etc/doco-cd:/secrets:ro
+    
+    healthcheck:
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  doco_cd_data:

@@ -1,0 +1,11 @@
+/* #information-widgets {
+  display: none !important;
+} */
+
+#footer {
+	display: none !important;
+}
+
+#layout-groups {
+	margin-top: 6px !important;
+}

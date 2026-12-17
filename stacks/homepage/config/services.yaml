@@ -1,0 +1,45 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/latest/configs/services
+
+- base:
+    - nexus:
+        href: https://nexus.{{HOMEPAGE_VAR_DOMAIN_NAME}}
+        siteMonitor: https://nexus.{{HOMEPAGE_VAR_DOMAIN_NAME}}
+        description: Wincor i5-7500
+        icon: proxmox # https://nextpertise.net/proxmox.png
+    - hyperion:
+        href: https://hyperion.{{HOMEPAGE_VAR_DOMAIN_NAME}}
+        icon: sh-asustor
+        description: Asustor NAS
+        siteMonitor: https://hyperion.{{HOMEPAGE_VAR_DOMAIN_NAME}}
+    - pbs:
+        href: https://pbs.{{HOMEPAGE_VAR_DOMAIN_NAME}}
+        icon: proxmox-backup-server
+        description: Proxmox backup software
+        siteMonitor: https://pbs.{{HOMEPAGE_VAR_DOMAIN_NAME}}
+    - GL.iNet:
+        href: https://10.0.1.1
+        icon: openwrt
+        description: GL.iNet web panel
+        # siteMonitor: https://10.0.1.1:8080
+    - adguard:
+        href: http://10.0.1.1:3000
+        icon: adguard-home
+        description: DNS
+        # siteMonitor: http://10.0.1.1:3000
+    - tempest:
+        href: https://tempest.{{HOMEPAGE_VAR_DOMAIN_NAME}}
+        siteMonitor: https://tempest.{{HOMEPAGE_VAR_DOMAIN_NAME}}
+        description: Lenovo m73 tiny
+        icon: proxmox # https://nextpertise.net/proxmox.png
+    # - OpenWRT:
+    #     href: http://10.0.1.1:8080
+    #     icon: openwrt
+    #     description: LuCI web panel
+    #     siteMonitor: http://10.0.1.1:8080
+    # - homeassistant:
+    #     href: https://ha.{{HOMEPAGE_VAR_DOMAIN_NAME}}
+    #     icon: sh-home-assistant
+    #     description: Home assistant
+    #     siteMonitor: https://ha.{{HOMEPAGE_VAR_DOMAIN_NAME}}

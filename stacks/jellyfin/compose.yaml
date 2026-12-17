@@ -1,0 +1,88 @@
+name: jellyfin
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      JELLYFIN_PublishedServerUrl: https://jellyfin.${DOMAIN_NAME}
+    volumes:
+      - config:/config
+      - cache:/cache
+      - type: volume
+        source: video
+        target: /video
+        read_only: true
+        volume:
+          nocopy: true
+          subpath: "library"
+    # Porty opcjonalne — ruch HTTPS obsługuje Traefik; UDP tylko dla autodiscovery/DLNA w LAN
+    ports:
+      # - "8096:8096"
+      - "7359:7359/udp"
+      - "1900:1900/udp"
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.jellyfin.rule: Host(`jellyfin.${DOMAIN_NAME}`)
+      traefik.http.routers.jellyfin.entrypoints: websecure
+      traefik.http.routers.jellyfin.tls.certresolver: letsencrypt
+      traefik.http.services.jellyfin.loadbalancer.server.port: 8096
+
+      homepage.group: multimedia
+      homepage.name: Jellyfin
+      homepage.icon: sh-jellyfin
+      homepage.href: https://jellyfin.${DOMAIN_NAME}
+      homepage.description: Multimedia manager
+
+      docker-volume-backup.stop-during-backup: "jellyfin"
+
+  backup:
+    image: offen/docker-volume-backup:v2
+    container_name: jellyfin-backup
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      BACKUP_CRON_EXPRESSION: "0 3 * * *"
+      BACKUP_FILENAME: "jellyfin-config-%Y-%m-%dT%H-%M-%S.tar.gz"
+      BACKUP_PRUNING_PREFIX: "jellyfin-config-"
+      BACKUP_RETENTION_DAYS: "7"
+      BACKUP_STOP_DURING_BACKUP_LABEL: "jellyfin"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - config:/backup/config:ro
+      - type: volume
+        source: backups
+        target: /archive
+        volume:
+          nocopy: true
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  config:
+  cache:
+  video:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/video" # dopasuj do dokładnej ścieżki eksportu na hyperionie
+  backups:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/Backup/apps-docker/jellyfin"

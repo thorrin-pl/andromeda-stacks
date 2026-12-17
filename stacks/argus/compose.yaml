@@ -1,0 +1,88 @@
+name: argus
+
+services:
+
+  argus-docker-proxy:
+    image: lscr.io/linuxserver/socket-proxy:latest
+    container_name: argus-docker-proxy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - CONTAINERS=1
+      - POST=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 64m
+
+  argus:
+    image: ghcr.io/release-argus/argus:latest
+    container_name: argus
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - argus-docker-proxy
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        export GITHUB_TOKEN="$$(cat /run/secrets/github_token)"
+        export DISCORD_WEBHOOK_TOKEN="$$(cat /run/secrets/discord_webhook_token)"
+        export PVE_API_TOKEN="$$(cat /run/secrets/pve_api_token)"
+        exec /entrypoint.sh "$$@"
+      - --
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      ARGUS_DATA_READONLY: "true"
+      ARGUS_DATA_DATABASE_FILE: /app/data/argus.db
+      # Zmienne podstawiane w config.yml
+      DISCORD_WEBHOOK_ID: ${DISCORD_WEBHOOK_ID}
+      HERMES_DISCORD_ID: ${HERMES_DISCORD_ID}
+      DOMAIN_NAME: ${DOMAIN_NAME}
+    secrets:
+      - github_token
+      - discord_webhook_token
+      - pve_api_token
+    configs:
+      - source: argus_config
+        target: /app/config.yml
+    volumes:
+      - data:/app/data
+      - ./scripts:/app/scripts:ro
+    networks:
+      - default
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.argus.rule: Host(`argus.${DOMAIN_NAME}`)
+      traefik.http.routers.argus.entrypoints: websecure
+      traefik.http.routers.argus.tls.certresolver: letsencrypt
+      traefik.http.routers.argus.middlewares: default-chain@docker
+      traefik.http.services.argus.loadbalancer.server.port: 8080
+
+      homepage.group: core
+      homepage.name: Argus
+      homepage.icon: sh-argus
+      homepage.href: https://argus.${DOMAIN_NAME}
+      homepage.description: Release monitor
+
+secrets:
+  github_token:
+    file: ./github_token.sops.secret
+  discord_webhook_token:
+    file: ./discord_webhook_token.sops.secret
+  pve_api_token: 
+    file: ./pve_api_token.sops.secret
+
+configs:
+  argus_config:
+    file: ./config.yml
+
+volumes:
+  data:
+
+networks:
+  proxy:
+    external: true

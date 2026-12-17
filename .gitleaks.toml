@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Ignoruj wyłącznie poprawne szyfrogramy SOPS, ale nadal skanuj pliki"
+regexes = [
+  '''ENC\[AES256_GCM,data:[^\]]+\]'''
+]

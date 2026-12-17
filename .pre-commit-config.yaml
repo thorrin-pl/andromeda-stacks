@@ -1,0 +1,13 @@
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: Gitleaks (wykrywanie jawnych sekretów)
+        entry: bash -c 'cfg=".gitleaks.toml"; [ -f "$HOME/.config/gitleaks/personal.toml" ] && cfg="$HOME/.config/gitleaks/personal.toml"; exec gitleaks git --pre-commit --redact --staged --verbose --config "$cfg"'
+        language: system
+        pass_filenames: false
+
+      - id: check-encrypted
+        name: Weryfikacja szyfrowania (SOPS / Ansible Vault)
+        entry: scripts/check-encrypted.sh
+        language: script

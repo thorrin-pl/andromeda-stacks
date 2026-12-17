@@ -1,0 +1,154 @@
+name: traefik
+
+services:
+  traefik:
+    container_name: traefik
+    image: traefik:v3
+    restart: always
+
+    security_opt:
+      - no-new-privileges:true
+
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      CF_DNS_API_TOKEN_FILE: /run/secrets/cf_dns_api_token
+
+    secrets:
+      - cf_dns_api_token
+
+    ports:
+      - "80:80"
+      - "443:443/tcp"   # HTTP/1.1 i HTTP/2
+      - "443:443/udp"   # wymagane przez HTTP/3 (QUIC)
+      # - "8880:8880"   # potrzebne tylko, jeśli cloudflared działa poza siecią Dockera
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - certs:/var/traefik/certs
+
+    configs:
+      - source: traefik_static
+        target: /etc/traefik/traefik.yml
+
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 2s
+
+    networks:
+      - proxy
+      - tunnel
+
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+
+      # Middleware: headers
+      traefik.http.middlewares.headers.headers.browserXssFilter: "true"
+      traefik.http.middlewares.headers.headers.contentTypeNosniff: "true"
+      traefik.http.middlewares.headers.headers.forceSTSHeader: "true"
+      traefik.http.middlewares.headers.headers.stsSeconds: "15552000"
+      traefik.http.middlewares.headers.headers.stsIncludeSubdomains: "true"
+      traefik.http.middlewares.headers.headers.stsPreload: "true"
+      traefik.http.middlewares.headers.headers.referrerPolicy: "strict-origin-when-cross-origin"
+      traefik.http.middlewares.headers.headers.permissionsPolicy: "camera=(), microphone=(), geolocation=()"
+      traefik.http.middlewares.headers.headers.frameDeny: "true"
+
+      # Middleware: compression
+      traefik.http.middlewares.compression.compress: "true"
+
+      # Middleware: default-chain
+      traefik.http.middlewares.default-chain.chain.middlewares: "headers@docker,compression@docker"
+
+      # Dashboard
+      traefik.http.routers.traefik.rule: Host(`traefik.${DOMAIN_NAME}`)
+      traefik.http.routers.traefik.entrypoints: websecure
+      traefik.http.routers.traefik.service: api@internal
+      traefik.http.routers.traefik.tls: "true"
+      traefik.http.routers.traefik.tls.certresolver: letsencrypt
+      traefik.http.routers.traefik.tls.domains[0].main: ${DOMAIN_NAME}
+      traefik.http.routers.traefik.tls.domains[0].sans: "*.${DOMAIN_NAME}"
+
+      # Homepage
+      homepage.group: core
+      homepage.name: Traefik (andromeda)
+      homepage.icon: traefik
+      homepage.href: https://traefik.${DOMAIN_NAME}
+      homepage.description: Reverse Proxy
+
+networks:
+  proxy:
+    external: true
+  tunnel:
+    external: true
+
+volumes:
+  certs:
+
+secrets:
+  cf_dns_api_token:
+    file: ./cf_dns_api_token.sops.secret
+
+configs:
+  traefik_static:
+    content: |
+      global:
+        checkNewVersion: false
+        sendAnonymousUsage: false
+
+      api:
+        dashboard: true
+        insecure: false
+        debug: false
+        disableDashboardAd: true
+
+      ping: {}
+
+      log:
+        level: INFO
+
+      accessLog:
+        bufferingSize: 100
+
+      entryPoints:
+        web:
+          address: ":80"
+          http:
+            redirections:
+              entryPoint:
+                to: websecure
+                scheme: https
+                permanent: true
+        websecure:
+          address: ":443"
+          http3: {}
+          http:
+            aliasHeadersStrategy: delete
+            middlewares:
+              - default-chain@docker
+        cloudflared:
+          address: ":8880"
+
+      providers:
+        docker:
+          endpoint: "unix:///var/run/docker.sock"
+          exposedByDefault: false
+          network: proxy
+
+      serversTransport:
+        insecureSkipVerify: true
+
+      certificatesResolvers:
+        letsencrypt:
+          acme:
+            email: ${EMAIL}
+            storage: /var/traefik/certs/acme.json
+            keyType: EC256
+            dnsChallenge:
+              provider: cloudflare
+              resolvers:
+                - "1.1.1.1:53"
+                - "8.8.8.8:53"

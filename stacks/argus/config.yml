@@ -69,6 +69,12 @@ service:
     deployed_version:
       <<: *oci_deployed
       url: http://argus-docker-proxy:2375/containers/traefik/json
+    command:
+      - - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/traefik/compose.yaml
+        - traefik/traefik
+        - "{{ version }}"
     dashboard:
       web_url: https://github.com/traefik/traefik/releases/tag/v{{ version }}
       icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/traefik.svg
@@ -110,7 +116,7 @@ service:
       tags:
         - codex
 
-  immich:
+  immich: # ToDo: podmiana całego compose z przypięciem tagu
     name: Immich
     latest_version:
       url: immich-app/immich
@@ -124,7 +130,7 @@ service:
       tags:
         - andromeda
 
-  paperless-ngx:
+  paperless-ngx: # ToDo: podmiana całego compose z przypięciem tagu
     name: Paperless-ngx
     latest_version:
       url: paperless-ngx/paperless-ngx
@@ -145,6 +151,12 @@ service:
     deployed_version:
       <<: *oci_deployed
       url: http://argus-docker-proxy:2375/containers/audiobookshelf/json
+    command:
+      - - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/audiobookshelf/compose.yaml
+        - advplyr/audiobookshelf
+        - "{{ version }}"
     dashboard:
       web_url: https://github.com/advplyr/audiobookshelf/releases/tag/v{{ version }}
       icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/audiobookshelf.svg
@@ -159,6 +171,12 @@ service:
     deployed_version:
       <<: *oci_deployed
       url: http://argus-docker-proxy:2375/containers/navidrome/json
+    command:
+      - - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/navidrome/compose.yaml
+        - navidrome/navidrome
+        - "{{ version }}"
     dashboard:
       web_url: https://github.com/navidrome/navidrome/releases/tag/v{{ version }}
       icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/navidrome.svg
@@ -175,6 +193,12 @@ service:
     deployed_version:
       <<: *oci_deployed
       url: http://argus-docker-proxy:2375/containers/ps3netsrv/json
+    command:
+      - - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/ps3netsrv/compose.yaml
+        - aldostools/ps3netsrv
+        - "{{ version }}"
     dashboard:
       web_url: https://github.com/aldostools/ps3netsrv/releases/latest
       icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/playstation.svg
@@ -227,7 +251,7 @@ service:
         - hyperion
         - infra
 
-  karakeep:
+  karakeep: # ToDo: podmiana całego compose z przypięciem tagu
     name: karakeep
     options:
       semantic_versioning: false
@@ -256,6 +280,12 @@ service:
       url: http://jellyfin:8096/System/Info/Public
       json: Version
       regex: '^([0-9]+\.[0-9]+(?:\.[1-9][0-9]*)?)'
+    command:
+      - - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/jellyfin/compose.yaml
+        - jellyfin/jellyfin
+        - "{{ version }}"
     dashboard:
       web_url: https://github.com/jellyfin/jellyfin/releases/latest
       icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/jellyfin.svg
@@ -271,6 +301,13 @@ service:
     deployed_version:
       <<: *oci_deployed
       url: 'http://argus-docker-proxy:2375/containers/json?filters=%7B%22label%22%3A%5B%22com.docker.compose.project%3Ddoco-cd%22%5D%7D'
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - doco-cd/compose.yaml
+        - ghcr.io/kimdre/doco-cd
+        - "{{ version }}"
     dashboard:
       icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/doco-cd.svg
       web_url: https://github.com/kimdre/doco-cd/releases/tag/v{{ version }}
@@ -306,6 +343,19 @@ service:
     deployed_version:
       <<: *oci_deployed
       url: http://argus-docker-proxy:2375/containers/dozzle/json
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/dozzle/compose.yaml
+        - amir20/dozzle
+        - "v{{ version }}"
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/hyperion-stacks
+        - stacks/dozzle-agent/compose.yaml
+        - amir20/dozzle
+        - "v{{ version }}"
     dashboard:
       icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/dozzle.svg
       web_url: https://github.com/amir20/dozzle/releases/tag/v{{ version }}
@@ -320,6 +370,13 @@ service:
     deployed_version:
       url: http://argus-docker-proxy:2375/containers/couchdb/json
       regex: '"COUCHDB_VERSION=([0-9]+\.[0-9]+\.[0-9]+)"'
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/couchdb/compose.yaml
+        - apache/couchdb
+        - "{{ version }}"
     dashboard:
       icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/couchdb.svg
       web_url: https://docs.couchdb.org/en/stable/whatsnew/index.html
@@ -334,6 +391,13 @@ service:
     deployed_version:
       url: http://wallos:80/version.txt
       regex: 'v?([0-9]+\.[0-9]+\.[0-9]+)'
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/wallos/compose.yaml
+        - ellite/Wallos
+        - "{{ version }}"
     dashboard:
       icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/wallos.svg
       web_url: https://github.com/ellite/Wallos/releases/tag/v{{ version }}

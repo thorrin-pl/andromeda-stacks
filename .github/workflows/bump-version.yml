@@ -1,0 +1,61 @@
+name: Bump Container Image Version
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "Ścieżka do pliku compose (np. stacks/backrest/compose.yaml)"
+        required: true
+        type: string
+      image:
+        description: "Nazwa obrazu bez tagu (np. garethgeorge/backrest)"
+        required: true
+        type: string
+      version:
+        description: "Nowy tag wersji (np. v1.15.0 lub 0.140.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate target file
+        env:
+          TARGET_FILE: ${{ inputs.file }}
+        run: |
+          if [[ "$TARGET_FILE" == *".."* ]] || [[ ! -f "$TARGET_FILE" ]]; then
+            echo "Błąd: nieprawidłowa lub nieistniejąca ścieżka: $TARGET_FILE"
+            exit 1
+          fi
+
+      - name: Update image tag in compose file
+        env:
+          TARGET_FILE: ${{ inputs.file }}
+          TARGET_IMAGE: ${{ inputs.image }}
+          NEW_VERSION: ${{ inputs.version }}
+        run: |
+          # Podmienia wyłącznie tag po dwukropku dla wskazanego obrazu
+          sed -i -E "s|(image:[[:space:]]*['\"]?${TARGET_IMAGE}):[^[:space:]'\"#]+|\1:${NEW_VERSION}|g" "${TARGET_FILE}"
+          git diff "${TARGET_FILE}"
+
+      - name: Commit and push change
+        env:
+          TARGET_FILE: ${{ inputs.file }}
+          NEW_VERSION: ${{ inputs.version }}
+        run: |
+          if git diff --quiet; then
+            echo "Brak zmian — obraz ma już wersję ${NEW_VERSION} lub nie znaleziono pasującej linii."
+            exit 0
+          fi
+          git config user.name "argus-bot[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "${TARGET_FILE}"
+          git commit -m "chore(${TARGET_FILE%/*}): bump to ${NEW_VERSION}"
+          git push

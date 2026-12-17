@@ -14,7 +14,7 @@ settings:
 defaults:
   service:
     options:
-      interval: 1h
+      interval: 10m
       semantic_versioning: true
     latest_version:
       type: github
@@ -70,7 +70,8 @@ service:
       <<: *oci_deployed
       url: http://argus-docker-proxy:2375/containers/traefik/json
     command:
-      - - /app/scripts/dispatch-gh-bump.sh
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
         - thorrin-pl/andromeda-stacks
         - stacks/traefik/compose.yaml
         - traefik/traefik
@@ -90,7 +91,8 @@ service:
       <<: *oci_deployed
       url: http://10.10.10.1:2375/containers/traefik/json
     command:
-      - - /app/scripts/dispatch-gh-bump.sh
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
         - thorrin-pl/hyperion-stacks
         - stacks/backrest/compose.yaml
         - garethgeorge/backrest
@@ -116,7 +118,8 @@ service:
       tags:
         - codex
 
-  immich: # ToDo: podmiana całego compose z przypięciem tagu
+  # ToDo: podmiana całego compose z przypięciem tagu
+  immich: 
     name: Immich
     latest_version:
       url: immich-app/immich
@@ -130,7 +133,8 @@ service:
       tags:
         - andromeda
 
-  paperless-ngx: # ToDo: podmiana całego compose z przypięciem tagu
+  # ToDo: podmiana całego compose z przypięciem tagu
+  paperless-ngx:
     name: Paperless-ngx
     latest_version:
       url: paperless-ngx/paperless-ngx
@@ -152,7 +156,8 @@ service:
       <<: *oci_deployed
       url: http://argus-docker-proxy:2375/containers/audiobookshelf/json
     command:
-      - - /app/scripts/dispatch-gh-bump.sh
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
         - thorrin-pl/andromeda-stacks
         - stacks/audiobookshelf/compose.yaml
         - advplyr/audiobookshelf
@@ -172,7 +177,8 @@ service:
       <<: *oci_deployed
       url: http://argus-docker-proxy:2375/containers/navidrome/json
     command:
-      - - /app/scripts/dispatch-gh-bump.sh
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
         - thorrin-pl/andromeda-stacks
         - stacks/navidrome/compose.yaml
         - navidrome/navidrome
@@ -194,7 +200,8 @@ service:
       <<: *oci_deployed
       url: http://argus-docker-proxy:2375/containers/ps3netsrv/json
     command:
-      - - /app/scripts/dispatch-gh-bump.sh
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
         - thorrin-pl/andromeda-stacks
         - stacks/ps3netsrv/compose.yaml
         - aldostools/ps3netsrv
@@ -251,7 +258,8 @@ service:
         - hyperion
         - infra
 
-  karakeep: # ToDo: podmiana całego compose z przypięciem tagu
+  # ToDo: podmiana całego compose z przypięciem tagu
+  karakeep:
     name: karakeep
     options:
       semantic_versioning: false
@@ -281,7 +289,8 @@ service:
       json: Version
       regex: '^([0-9]+\.[0-9]+(?:\.[1-9][0-9]*)?)'
     command:
-      - - /app/scripts/dispatch-gh-bump.sh
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
         - thorrin-pl/andromeda-stacks
         - stacks/jellyfin/compose.yaml
         - jellyfin/jellyfin
@@ -404,3 +413,95 @@ service:
       tags:
         - andromeda
         - tools
+
+  argus:
+    name: Argus
+    latest_version:
+      url: release-argus/Argus
+    deployed_version:
+      # Własne API Argusa (działa nawet przy :latest, bez potrzeby proxy)
+      url: http://127.0.0.1:8080/api/v1/version
+      json: version
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/argus/compose.yaml
+        - ghcr.io/release-argus/argus
+        - "{{ version }}"
+    dashboard:
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/argus.svg
+      web_url: https://github.com/release-argus/Argus/releases/tag/{{ version }}
+      tags:
+        - andromeda
+        - monitoring
+
+  hermes:
+    name: Hermes
+    latest_version:
+      url: NousResearch/hermes-agent
+    deployed_version:
+      url: http://argus-docker-proxy:2375/containers/hermes/json
+      json: Config.Image
+      regex: ':v?([0-9]+\.[0-9]+\.[0-9]+)'
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/hermes/compose.yaml
+        - nousresearch/hermes-agent
+        - "v{{ version }}"
+      # - - /bin/sh
+      #   - /app/scripts/dispatch-gh-bump.sh
+      #   - thorrin-pl/hyperion-stacks
+      #   - stacks/hermes/compose.yaml
+      #   - nousresearch/hermes-agent
+      #   - "v{{ version }}"
+    dashboard:
+      web_url: https://github.com/NousResearch/hermes-agent/releases/tag/v{{ version }}
+      tags:
+        - andromeda
+        # - hyperion
+        - ai
+
+  homepage:
+    name: Homepage
+    latest_version:
+      url: gethomepage/homepage
+    deployed_version:
+      <<: *oci_deployed
+      url: http://argus-docker-proxy:2375/containers/homepage/json
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/homepage/compose.yaml
+        - ghcr.io/gethomepage/homepage
+        - "v{{ version }}"
+    dashboard:
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/homepage.svg
+      web_url: https://github.com/gethomepage/homepage/releases/tag/v{{ version }}
+      tags:
+        - andromeda
+        - dashboard
+
+  ofelia:
+    name: Ofelia
+    latest_version:
+      url: mcuadros/ofelia
+    deployed_version:
+      url: http://argus-docker-proxy:2375/containers/ofelia/json
+      json: Config.Image
+      regex: ':v?([0-9]+\.[0-9]+\.[0-9]+)'
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/ofelia/compose.yaml
+        - mcuadros/ofelia
+        - "{{ version }}"
+    dashboard:
+      web_url: https://github.com/mcuadros/ofelia/releases/tag/v{{ version }}
+      tags:
+        - andromeda
+        - automation

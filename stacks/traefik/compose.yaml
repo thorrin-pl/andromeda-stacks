@@ -2,8 +2,8 @@ name: traefik
 
 services:
   traefik:
+    image: traefik:v3.8.3
     container_name: traefik
-    image: traefik:v3
     restart: always
 
     security_opt:

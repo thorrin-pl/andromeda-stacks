@@ -247,7 +247,7 @@ service:
         - andromeda
         - dashboard
 
-  immich: 
+  immich:
     name: Immich
     latest_version:
       url: immich-app/immich

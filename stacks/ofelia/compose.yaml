@@ -2,7 +2,7 @@ name: ofelia
 
 services:
   ofelia:
-    image: mcuadros/ofelia:latest
+    image: mcuadros/ofelia:0.3.23
     container_name: ofelia
     restart: unless-stopped
     security_opt:

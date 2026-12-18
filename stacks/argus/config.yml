@@ -62,8 +62,8 @@ service:
       tags:
         - nexus
   
-  traefik-andromeda:
-    name: "traefik (andromeda)"
+  traefik:
+    name: "traefik"
     latest_version:
       url: traefik/traefik
     deployed_version:
@@ -76,21 +76,6 @@ service:
         - stacks/traefik/compose.yaml
         - traefik/traefik
         - "{{ version }}"
-    dashboard:
-      web_url: https://github.com/traefik/traefik/releases/tag/v{{ version }}
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/traefik.svg
-      icon_link_to: https://traefik.${DOMAIN_NAME}
-      tags:
-        - andromeda
-
-  traefik-hyperion:
-    name: "traefik (hyperion)"
-    latest_version:
-      url: traefik/traefik
-    deployed_version:
-      <<: *oci_deployed
-      url: http://10.10.10.1:2375/containers/traefik/json
-    command:
       - - /bin/sh
         - /app/scripts/dispatch-gh-bump.sh
         - thorrin-pl/hyperion-stacks
@@ -100,9 +85,30 @@ service:
     dashboard:
       web_url: https://github.com/traefik/traefik/releases/tag/v{{ version }}
       icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/traefik.svg
-      icon_link_to: https://traefik.hyperion.${DOMAIN_NAME}
       tags:
+        - andromeda
         - hyperion
+
+  # traefik-hyperion:
+  #   name: "traefik (hyperion)"
+  #   latest_version:
+  #     url: traefik/traefik
+  #   deployed_version:
+  #     <<: *oci_deployed
+  #     url: http://10.10.10.1:2375/containers/traefik/json
+  #   command:
+  #     - - /bin/sh
+  #       - /app/scripts/dispatch-gh-bump.sh
+  #       - thorrin-pl/hyperion-stacks
+  #       - stacks/backrest/compose.yaml
+  #       - garethgeorge/backrest
+  #       - "v{{ version }}"
+  #   dashboard:
+  #     web_url: https://github.com/traefik/traefik/releases/tag/v{{ version }}
+  #     icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/traefik.svg
+  #     icon_link_to: https://traefik.hyperion.${DOMAIN_NAME}
+  #     tags:
+  #       - hyperion
 
   gitea:
     name: gitea
@@ -303,8 +309,8 @@ service:
         - andromeda
         - multimedia
 
-  doco-cd-andromeda:
-    name: "Doco-CD (andromeda)"
+  doco-cd:
+    name: "Doco-CD"
     latest_version:
       url: kimdre/doco-cd
     deployed_version:
@@ -317,21 +323,6 @@ service:
         - doco-cd/compose.yaml
         - ghcr.io/kimdre/doco-cd
         - "{{ version }}"
-    dashboard:
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/doco-cd.svg
-      web_url: https://github.com/kimdre/doco-cd/releases/tag/v{{ version }}
-      tags:
-        - andromeda
-        - gitops
-
-  doco-cd-hyperion:
-    name: "Doco-CD (hyperion)"
-    latest_version:
-      url: kimdre/doco-cd
-    deployed_version:
-      <<: *oci_deployed
-      url: 'http://10.10.10.1:2375/containers/json?filters=%7B%22label%22%3A%5B%22com.docker.compose.project%3Ddoco-cd%22%5D%7D'
-    command:
       - - /bin/sh
         - /app/scripts/dispatch-gh-bump.sh
         - thorrin-pl/hyperion-stacks
@@ -342,8 +333,30 @@ service:
       icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/doco-cd.svg
       web_url: https://github.com/kimdre/doco-cd/releases/tag/v{{ version }}
       tags:
+        - andromeda
         - hyperion
         - gitops
+
+  # doco-cd-hyperion:
+  #   name: "Doco-CD (hyperion)"
+  #   latest_version:
+  #     url: kimdre/doco-cd
+  #   deployed_version:
+  #     <<: *oci_deployed
+  #     url: 'http://10.10.10.1:2375/containers/json?filters=%7B%22label%22%3A%5B%22com.docker.compose.project%3Ddoco-cd%22%5D%7D'
+  #   command:
+  #     - - /bin/sh
+  #       - /app/scripts/dispatch-gh-bump.sh
+  #       - thorrin-pl/hyperion-stacks
+  #       - doco-cd/compose.yaml
+  #       - ghcr.io/kimdre/doco-cd
+  #       - "{{ version }}"
+  #   dashboard:
+  #     icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/doco-cd.svg
+  #     web_url: https://github.com/kimdre/doco-cd/releases/tag/v{{ version }}
+  #     tags:
+  #       - hyperion
+  #       - gitops
   
   dozzle:
     name: Dozzle

@@ -290,8 +290,6 @@ service:
 
   karakeep:
     name: Karakeep
-    options:
-      semantic_versioning: false
     latest_version:
       url: karakeep-app/karakeep
       url_commands:
@@ -364,6 +362,8 @@ service:
 
   proxmox-ve:
     name: Proxmox VE
+    options:
+      semantic_versioning: false
     latest_version:
       type: url
       url: https://pve.proxmox.com/wiki/Roadmap
@@ -409,8 +409,8 @@ service:
 
   socket-proxy-hyperion:
     name: "Hyperion: Socket Proxy"
-    options:
-      semantic_versioning: false
+    # options:
+    #   semantic_versioning: false
     latest_version:
       url: linuxserver/docker-socket-proxy
     deployed_version:

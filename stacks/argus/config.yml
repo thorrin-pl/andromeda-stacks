@@ -272,8 +272,9 @@ service:
     latest_version:
       url: karakeep-app/karakeep
     deployed_version:
-      <<: *oci_deployed
-      url: http://argus-docker-proxy:2375/containers/karakeep/json
+      url: http://argus-docker-proxy:2375/containers/karakeep-web-1/json
+      json: Config.Image
+      regex: ':v?([0-9]+\.[0-9]+\.[0-9]+)'
     dashboard:
       web_url: https://github.com/karakeep-app/karakeep/releases/latest
       icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/karakeep.svg
@@ -503,9 +504,8 @@ service:
     latest_version:
       url: mcuadros/ofelia
     deployed_version:
+      <<: *oci_deployed
       url: http://argus-docker-proxy:2375/containers/ofelia/json
-      json: Config.Image
-      regex: ':v?([0-9]+\.[0-9]+\.[0-9]+)'
     command:
       - - /bin/sh
         - /app/scripts/dispatch-gh-bump.sh

@@ -40,120 +40,28 @@ notify:
 
 service:
 
-  proxmox-ve:
-    name: Proxmox VE
+  argus:
+    name: Argus
     latest_version:
-      type: url
-      url: https://pve.proxmox.com/wiki/Roadmap
-      url_commands:
-        - type: regex
-          regex: 'Proxmox VE ([0-9]+\.[0-9]+)'
+      url: release-argus/Argus
     deployed_version:
-      url: https://10.0.20.20:8006/api2/json/version
-      allow_invalid_certs: true
-      headers:
-        - key: Authorization
-          value: PVEAPIToken=argus@pve!version=${PVE_API_TOKEN}
-      json: data.release
-    dashboard:
-      web_url: https://pve.proxmox.com/wiki/Roadmap
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/proxmox.svg
-      icon_link_to: https://nexus.${DOMAIN_NAME}
-      tags:
-        - nexus
-  
-  traefik:
-    name: "traefik"
-    latest_version:
-      url: traefik/traefik
-    deployed_version:
-      <<: *oci_deployed
-      url: http://argus-docker-proxy:2375/containers/traefik/json
+      # Własne API Argusa (działa nawet przy :latest, bez potrzeby proxy)
+      url: http://127.0.0.1:8080/api/v1/version
+      json: version
     command:
       - - /bin/sh
         - /app/scripts/dispatch-gh-bump.sh
         - thorrin-pl/andromeda-stacks
-        - stacks/traefik/compose.yaml
-        - traefik/traefik
+        - stacks/argus/compose.yaml
+        - ghcr.io/release-argus/argus
         - "{{ version }}"
-      - - /bin/sh
-        - /app/scripts/dispatch-gh-bump.sh
-        - thorrin-pl/hyperion-stacks
-        - stacks/backrest/compose.yaml
-        - garethgeorge/backrest
-        - "v{{ version }}"
     dashboard:
-      web_url: https://github.com/traefik/traefik/releases/tag/v{{ version }}
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/traefik.svg
+      web_url: https://github.com/release-argus/Argus/releases/tag/{{ version }}
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/argus.svg
       tags:
         - andromeda
-        - hyperion
+        - monitoring
 
-  # traefik-hyperion:
-  #   name: "traefik (hyperion)"
-  #   latest_version:
-  #     url: traefik/traefik
-  #   deployed_version:
-  #     <<: *oci_deployed
-  #     url: http://10.10.10.1:2375/containers/traefik/json
-  #   command:
-  #     - - /bin/sh
-  #       - /app/scripts/dispatch-gh-bump.sh
-  #       - thorrin-pl/hyperion-stacks
-  #       - stacks/backrest/compose.yaml
-  #       - garethgeorge/backrest
-  #       - "v{{ version }}"
-  #   dashboard:
-  #     web_url: https://github.com/traefik/traefik/releases/tag/v{{ version }}
-  #     icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/traefik.svg
-  #     icon_link_to: https://traefik.hyperion.${DOMAIN_NAME}
-  #     tags:
-  #       - hyperion
-
-  gitea:
-    name: gitea
-    latest_version:
-      url: go-gitea/gitea
-    deployed_version:
-      url: https://gitea.${DOMAIN_NAME}/api/v1/version
-      json: version
-    dashboard:
-      web_url: https://github.com/go-gitea/gitea/releases/tag/v{{ version }}
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/gitea.svg
-      icon_link_to: https://gitea.${DOMAIN_NAME}
-      tags:
-        - codex
-
-  # ToDo: podmiana całego compose z przypięciem tagu
-  immich: 
-    name: Immich
-    latest_version:
-      url: immich-app/immich
-    deployed_version:
-      <<: *oci_deployed
-      url: http://argus-docker-proxy:2375/containers/immich_server/json
-    dashboard:
-      web_url: https://github.com/immich-app/immich/releases/tag/v{{ version }}
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/immich.svg
-      icon_link_to: https://immich.${DOMAIN_NAME}
-      tags:
-        - andromeda
-
-  # ToDo: podmiana całego compose z przypięciem tagu
-  paperless-ngx:
-    name: Paperless-ngx
-    latest_version:
-      url: paperless-ngx/paperless-ngx
-    deployed_version:
-      <<: *oci_deployed
-      url: http://argus-docker-proxy:2375/containers/paperless_server/json
-    dashboard:
-      web_url: https://github.com/paperless-ngx/paperless-ngx/releases/latest
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/paperless-ngx.svg
-      icon_link_to: https://paperless.${DOMAIN_NAME}
-      tags:
-        - andromeda
-      
   audiobookshelf:
     name: Audiobookshelf
     latest_version:
@@ -172,50 +80,6 @@ service:
       web_url: https://github.com/advplyr/audiobookshelf/releases/tag/v{{ version }}
       icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/audiobookshelf.svg
       icon_link_to: https://audiobookshelf.${DOMAIN_NAME}
-      tags:
-        - andromeda
-
-  navidrome:
-    name: Navidrome
-    latest_version:
-      url: navidrome/navidrome
-    deployed_version:
-      <<: *oci_deployed
-      url: http://argus-docker-proxy:2375/containers/navidrome/json
-    command:
-      - - /bin/sh
-        - /app/scripts/dispatch-gh-bump.sh
-        - thorrin-pl/andromeda-stacks
-        - stacks/navidrome/compose.yaml
-        - navidrome/navidrome
-        - "{{ version }}"
-    dashboard:
-      web_url: https://github.com/navidrome/navidrome/releases/tag/v{{ version }}
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/navidrome.svg
-      icon_link_to: https://navidrome.${DOMAIN_NAME}
-      tags:
-        - andromeda
-
-  ps3netsrv:
-    name: PS3netsrv
-    options:
-      semantic_versioning: false
-    latest_version:
-      url: aldostools/ps3netsrv
-    deployed_version:
-      <<: *oci_deployed
-      url: http://argus-docker-proxy:2375/containers/ps3netsrv/json
-    command:
-      - - /bin/sh
-        - /app/scripts/dispatch-gh-bump.sh
-        - thorrin-pl/andromeda-stacks
-        - stacks/ps3netsrv/compose.yaml
-        - aldostools/ps3netsrv
-        - "{{ version }}"
-    dashboard:
-      web_url: https://github.com/aldostools/ps3netsrv/releases/latest
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/playstation.svg
-      icon_link_to: https://github.com/aldostools/webMAN-MOD/wiki/~-PS3-NET-Server
       tags:
         - andromeda
 
@@ -241,74 +105,26 @@ service:
       tags:
         - hyperion
 
-  socket-proxy-hyperion:
-    name: "Hyperion: Socket Proxy"
-    options:
-      semantic_versioning: false
+  couchdb:
+    name: CouchDB
     latest_version:
-      url: linuxserver/docker-socket-proxy
+      url: apache/couchdb
     deployed_version:
-      <<: *oci_deployed
-      url: http://10.10.10.1:2375/containers/hyperion-docker-proxy/json
-    command:
-      - - /bin/sh
-        - /app/scripts/dispatch-gh-bump.sh
-        - thorrin-pl/hyperion-stacks
-        - stacks/socket-proxy/compose.yaml
-        - lscr.io/linuxserver/socket-proxy
-        - "{{ version }}"
-    dashboard:
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/docker.svg
-      web_url: https://github.com/linuxserver/docker-socket-proxy/releases/tag/{{ version }}
-      tags:
-        - hyperion
-        - infra
-
-  # ToDo: podmiana całego compose z przypięciem tagu
-  karakeep:
-    name: karakeep
-    options:
-      semantic_versioning: false
-    latest_version:
-      url: karakeep-app/karakeep
-    deployed_version:
-      url: http://argus-docker-proxy:2375/containers/karakeep/json
-      json: Config.Image
-      regex: ':v?([0-9]+\.[0-9]+\.[0-9]+)'
-    dashboard:
-      web_url: https://github.com/karakeep-app/karakeep/releases/latest
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/karakeep.svg
-      icon_link_to: https://karakeep.${DOMAIN_NAME}
-      tags:
-        - andromeda
-  
-  jellyfin:
-    name: jellyfin
-    options:
-      semantic_versioning: false
-    latest_version:
-      url: jellyfin/jellyfin
-      url_commands:
-        - type: regex
-          regex: '^v?([0-9]+\.[0-9]+(?:\.[0-9]+)?)'
-    deployed_version:
-      url: http://jellyfin:8096/System/Info/Public
-      json: Version
-      regex: '^([0-9]+\.[0-9]+(?:\.[1-9][0-9]*)?)'
+      url: http://argus-docker-proxy:2375/containers/couchdb/json
+      regex: '"COUCHDB_VERSION=([0-9]+\.[0-9]+\.[0-9]+)"'
     command:
       - - /bin/sh
         - /app/scripts/dispatch-gh-bump.sh
         - thorrin-pl/andromeda-stacks
-        - stacks/jellyfin/compose.yaml
-        - jellyfin/jellyfin
+        - stacks/couchdb/compose.yaml
+        - apache/couchdb
         - "{{ version }}"
     dashboard:
-      web_url: https://github.com/jellyfin/jellyfin/releases/latest
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/jellyfin.svg
-      icon_link_to: https://jellyfin.${DOMAIN_NAME}
+      web_url: https://docs.couchdb.org/en/stable/whatsnew/index.html
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/couchdb.svg
       tags:
         - andromeda
-        - multimedia
+        - docs
 
   doco-cd:
     name: "Doco-CD"
@@ -331,34 +147,13 @@ service:
         - ghcr.io/kimdre/doco-cd
         - "{{ version }}"
     dashboard:
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/doco-cd.svg
       web_url: https://github.com/kimdre/doco-cd/releases/tag/v{{ version }}
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/doco-cd.svg
       tags:
         - andromeda
         - hyperion
         - gitops
 
-  # doco-cd-hyperion:
-  #   name: "Doco-CD (hyperion)"
-  #   latest_version:
-  #     url: kimdre/doco-cd
-  #   deployed_version:
-  #     <<: *oci_deployed
-  #     url: 'http://10.10.10.1:2375/containers/json?filters=%7B%22label%22%3A%5B%22com.docker.compose.project%3Ddoco-cd%22%5D%7D'
-  #   command:
-  #     - - /bin/sh
-  #       - /app/scripts/dispatch-gh-bump.sh
-  #       - thorrin-pl/hyperion-stacks
-  #       - doco-cd/compose.yaml
-  #       - ghcr.io/kimdre/doco-cd
-  #       - "{{ version }}"
-  #   dashboard:
-  #     icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/doco-cd.svg
-  #     web_url: https://github.com/kimdre/doco-cd/releases/tag/v{{ version }}
-  #     tags:
-  #       - hyperion
-  #       - gitops
-  
   dozzle:
     name: Dozzle
     latest_version:
@@ -380,75 +175,24 @@ service:
         - amir20/dozzle
         - "v{{ version }}"
     dashboard:
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/dozzle.svg
       web_url: https://github.com/amir20/dozzle/releases/tag/v{{ version }}
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/dozzle.svg
       tags:
         - andromeda
         - monitoring
 
-  couchdb:
-    name: CouchDB
+  gitea:
+    name: Gitea
     latest_version:
-      url: apache/couchdb
+      url: go-gitea/gitea
     deployed_version:
-      url: http://argus-docker-proxy:2375/containers/couchdb/json
-      regex: '"COUCHDB_VERSION=([0-9]+\.[0-9]+\.[0-9]+)"'
-    command:
-      - - /bin/sh
-        - /app/scripts/dispatch-gh-bump.sh
-        - thorrin-pl/andromeda-stacks
-        - stacks/couchdb/compose.yaml
-        - apache/couchdb
-        - "{{ version }}"
-    dashboard:
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/couchdb.svg
-      web_url: https://docs.couchdb.org/en/stable/whatsnew/index.html
-      tags:
-        - andromeda
-        - docs
-
-  wallos:
-    name: Wallos
-    latest_version:
-      url: ellite/Wallos
-    deployed_version:
-      url: http://wallos:80/version.txt
-      regex: 'v?([0-9]+\.[0-9]+\.[0-9]+)'
-    command:
-      - - /bin/sh
-        - /app/scripts/dispatch-gh-bump.sh
-        - thorrin-pl/andromeda-stacks
-        - stacks/wallos/compose.yaml
-        - ellite/Wallos
-        - "{{ version }}"
-    dashboard:
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/wallos.svg
-      web_url: https://github.com/ellite/Wallos/releases/tag/v{{ version }}
-      tags:
-        - andromeda
-        - tools
-
-  argus:
-    name: Argus
-    latest_version:
-      url: release-argus/Argus
-    deployed_version:
-      # Własne API Argusa (działa nawet przy :latest, bez potrzeby proxy)
-      url: http://127.0.0.1:8080/api/v1/version
+      url: https://gitea.${DOMAIN_NAME}/api/v1/version
       json: version
-    command:
-      - - /bin/sh
-        - /app/scripts/dispatch-gh-bump.sh
-        - thorrin-pl/andromeda-stacks
-        - stacks/argus/compose.yaml
-        - ghcr.io/release-argus/argus
-        - "{{ version }}"
     dashboard:
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/argus.svg
-      web_url: https://github.com/release-argus/Argus/releases/tag/{{ version }}
+      web_url: https://github.com/go-gitea/gitea/releases/tag/v{{ version }}
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/gitea.svg
       tags:
-        - andromeda
-        - monitoring
+        - codex
 
   hermes-agent:
     name: Hermes
@@ -476,6 +220,7 @@ service:
       #   - "v{{ version }}"
     dashboard:
       web_url: https://github.com/NousResearch/hermes-agent/releases/tag/v{{ version }}
+      icon: https://djeqr6to3dedg.cloudfront.net/repo-logos/nousresearch/hermes-agent/live/logo-1774844365621.png
       tags:
         - andromeda
         # - hyperion
@@ -496,11 +241,93 @@ service:
         - ghcr.io/gethomepage/homepage
         - "v{{ version }}"
     dashboard:
-      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/homepage.svg
       web_url: https://github.com/gethomepage/homepage/releases/tag/v{{ version }}
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/homepage.svg
       tags:
         - andromeda
         - dashboard
+
+  immich: 
+    name: Immich
+    latest_version:
+      url: immich-app/immich
+    deployed_version:
+      <<: *oci_deployed
+      url: http://argus-docker-proxy:2375/containers/immich_server/json
+    dashboard:
+      web_url: https://github.com/immich-app/immich/releases/tag/v{{ version }}
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/immich.svg
+      tags:
+        - andromeda
+
+  jellyfin:
+    name: Jellyfin
+    options:
+      semantic_versioning: false
+    latest_version:
+      url: jellyfin/jellyfin
+      url_commands:
+        - type: regex
+          regex: '^v?([0-9]+\.[0-9]+(?:\.[0-9]+)?)'
+    deployed_version:
+      url: http://jellyfin:8096/System/Info/Public
+      json: Version
+      regex: '^([0-9]+\.[0-9]+(?:\.[1-9][0-9]*)?)'
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/jellyfin/compose.yaml
+        - jellyfin/jellyfin
+        - "{{ version }}"
+    dashboard:
+      web_url: https://github.com/jellyfin/jellyfin/releases/v{{ version }}
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/jellyfin.svg
+      icon_link_to: https://jellyfin.${DOMAIN_NAME}
+      tags:
+        - andromeda
+        - multimedia
+
+  karakeep:
+    name: Karakeep
+    options:
+      semantic_versioning: false
+    latest_version:
+      url: karakeep-app/karakeep
+      url_commands:
+        - type: regex
+          regex: '^v?([0-9]+\.[0-9]+\.[0-9]+)$'
+    deployed_version:
+      url: http://argus-docker-proxy:2375/containers/karakeep/json
+      json: Config.Image
+      regex: ':v?([0-9]+\.[0-9]+\.[0-9]+)'
+    dashboard:
+      web_url: https://github.com/karakeep-app/karakeep/releases/{{ version }}
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/karakeep.svg
+      icon_link_to: https://karakeep.${DOMAIN_NAME}
+      tags:
+        - andromeda
+
+  navidrome:
+    name: Navidrome
+    latest_version:
+      url: navidrome/navidrome
+    deployed_version:
+      <<: *oci_deployed
+      url: http://argus-docker-proxy:2375/containers/navidrome/json
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/navidrome/compose.yaml
+        - navidrome/navidrome
+        - "{{ version }}"
+    dashboard:
+      web_url: https://github.com/navidrome/navidrome/releases/tag/v{{ version }}
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/navidrome.svg
+      icon_link_to: https://navidrome.${DOMAIN_NAME}
+      tags:
+        - andromeda
 
   ofelia:
     name: Ofelia
@@ -521,3 +348,132 @@ service:
       tags:
         - andromeda
         - automation
+
+  paperless-ngx:
+    name: Paperless-ngx
+    latest_version:
+      url: paperless-ngx/paperless-ngx
+    deployed_version:
+      <<: *oci_deployed
+      url: http://argus-docker-proxy:2375/containers/paperless_server/json
+    dashboard:
+      web_url: https://github.com/paperless-ngx/paperless-ngx/releases/v{{ version }}
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/paperless-ngx.svg
+      tags:
+        - andromeda
+
+  proxmox-ve:
+    name: Proxmox VE
+    latest_version:
+      type: url
+      url: https://pve.proxmox.com/wiki/Roadmap
+      url_commands:
+        - type: regex
+          regex: 'Proxmox VE ([0-9]+\.[0-9]+)'
+    deployed_version:
+      url: https://10.0.20.20:8006/api2/json/version
+      allow_invalid_certs: true
+      headers:
+        - key: Authorization
+          value: PVEAPIToken=argus@pve!version=${PVE_API_TOKEN}
+      json: data.release
+    dashboard:
+      web_url: https://pve.proxmox.com/wiki/Roadmap
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/proxmox.svg
+      icon_link_to: https://nexus.${DOMAIN_NAME}
+      tags:
+        - nexus
+
+  ps3netsrv:
+    name: PS3netsrv
+    options:
+      semantic_versioning: false
+    latest_version:
+      url: aldostools/ps3netsrv
+    deployed_version:
+      <<: *oci_deployed
+      url: http://argus-docker-proxy:2375/containers/ps3netsrv/json
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/ps3netsrv/compose.yaml
+        - aldostools/ps3netsrv
+        - "{{ version }}"
+    dashboard:
+      web_url: https://github.com/aldostools/ps3netsrv/releases/latest
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/playstation.svg
+      icon_link_to: https://github.com/aldostools/webMAN-MOD/wiki/~-PS3-NET-Server
+      tags:
+        - andromeda
+
+  socket-proxy-hyperion:
+    name: "Hyperion: Socket Proxy"
+    options:
+      semantic_versioning: false
+    latest_version:
+      url: linuxserver/docker-socket-proxy
+    deployed_version:
+      <<: *oci_deployed
+      url: http://10.10.10.1:2375/containers/hyperion-docker-proxy/json
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/hyperion-stacks
+        - stacks/socket-proxy/compose.yaml
+        - lscr.io/linuxserver/socket-proxy
+        - "{{ version }}"
+    dashboard:
+      web_url: https://github.com/linuxserver/docker-socket-proxy/releases/tag/{{ version }}
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/docker.svg
+      tags:
+        - hyperion
+        - infra
+
+  traefik:
+    name: "Traefik"
+    latest_version:
+      url: traefik/traefik
+    deployed_version:
+      <<: *oci_deployed
+      url: http://argus-docker-proxy:2375/containers/traefik/json
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/traefik/compose.yaml
+        - traefik/traefik
+        - "{{ version }}"
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/hyperion-stacks
+        - stacks/backrest/compose.yaml
+        - garethgeorge/backrest
+        - "v{{ version }}"
+    dashboard:
+      web_url: https://github.com/traefik/traefik/releases/tag/v{{ version }}
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/traefik.svg
+      tags:
+        - andromeda
+        - hyperion
+
+  wallos:
+    name: Wallos
+    latest_version:
+      url: ellite/Wallos
+    deployed_version:
+      url: http://wallos:80/version.txt
+      regex: 'v?([0-9]+\.[0-9]+\.[0-9]+)'
+    command:
+      - - /bin/sh
+        - /app/scripts/dispatch-gh-bump.sh
+        - thorrin-pl/andromeda-stacks
+        - stacks/wallos/compose.yaml
+        - ellite/Wallos
+        - "{{ version }}"
+    dashboard:
+      web_url: https://github.com/ellite/Wallos/releases/tag/v{{ version }}
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/wallos.svg
+      tags:
+        - andromeda
+        - tools

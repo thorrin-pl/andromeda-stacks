@@ -2,10 +2,13 @@ services:
   immich-server:
     security_opt:
       - no-new-privileges:true
-    # Odkomentuj poniższe 2 linie, jeśli nie chcesz wystawiać portu 2283 bezpośrednio na hoście (ruch tylko przez Traefika):
     ports: !reset []
     devices:
       - /dev/dri:/dev/dri
+    environment:
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
     volumes:
       # Nadpisanie podkatalogów wysokiego IOPS lokalnymi wolumenami na SSD andromedy
       - thumbs:/data/thumbs
@@ -49,12 +52,22 @@ services:
   database:
     security_opt:
       - no-new-privileges:true
-    environment:
-      DB_STORAGE_TYPE: 'SSD'
+    environment: !override
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_DB: ${DB_DATABASE_NAME:-immich}
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+      DB_STORAGE_TYPE: SSD
+    secrets:
+      - db_password
 
 networks:
   proxy:
     external: true
+
+secrets:
+  db_password:
+    file: ./db_password.sops.secret
 
 volumes:
   # Lokalne wolumeny na SSD andromedy (zabezpieczane przez PBS)

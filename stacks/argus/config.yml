@@ -365,7 +365,7 @@ service:
       url: paperless-ngx/paperless-ngx
     deployed_version:
       <<: *oci_deployed
-      url: http://argus-docker-proxy:2375/containers/paperless_server/json
+      url: http://argus-docker-proxy:2375/containers/paperless/json
     command:
       - - /bin/sh
         - /app/scripts/dispatch-gh-upstream.sh

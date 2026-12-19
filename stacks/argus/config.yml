@@ -117,7 +117,7 @@ service:
         - /app/scripts/dispatch-gh-bump.sh
         - thorrin-pl/andromeda-stacks
         - stacks/couchdb/compose.yaml
-        - apache/couchdb
+        - couchdb
         - "{{ version }}"
     dashboard:
       web_url: https://docs.couchdb.org/en/stable/whatsnew/index.html

@@ -18,8 +18,7 @@ services:
       - db_password
 
   webserver:
-    container_name: paperless_server
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.5
+    container_name: paperless
     security_opt:
       - no-new-privileges:true
     ports: !reset []

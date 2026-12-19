@@ -18,6 +18,7 @@ services:
       FORGEJO__server__SSH_PORT: 2222
       FORGEJO__service__DISABLE_REGISTRATION: true
       FORGEJO__security__INSTALL_LOCK: true
+      FORGEJO__migrations__ALLOW_LOCALNETWORKS: true # tylko do migracji z gitea
     ports:
       - "2222:22"
     volumes:

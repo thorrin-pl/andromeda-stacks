@@ -7,7 +7,7 @@ VERSION="$3"
 
 wget -qO- \
   --header="Accept: application/vnd.github+json" \
-  --header="Authorization: Bearer ${GH_DISPATCH_TOKEN}" \
+  --header="Authorization: Bearer ${GITHUB_TOKEN}" \
   --header="X-GitHub-Api-Version: 2022-11-28" \
   --header="Content-Type: application/json" \
   --post-data="{\"ref\":\"main\",\"inputs\":{\"app\":\"${APP}\",\"version\":\"${VERSION}\"}}" \

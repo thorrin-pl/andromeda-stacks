@@ -45,6 +45,7 @@ services:
       PAPERLESS_TIME_ZONE: ${TZ:-Europe/Warsaw}
       PAPERLESS_URL: https://paperless.${DOMAIN_NAME}
       PAPERLESS_TRUSTED_PROXIES: traefik
+      PAPERLESS_COOKIE_SECURE: true
       PAPERLESS_DBPASS_FILE: /run/secrets/db_password
       PAPERLESS_SECRET_KEY_FILE: /run/secrets/secret_key
       PAPERLESS_OCR_LANGUAGE: pol+eng

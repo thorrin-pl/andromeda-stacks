@@ -3,7 +3,7 @@ services:
     security_opt:
       - no-new-privileges:true
     # Odkomentuj poniższe 2 linie, jeśli nie chcesz wystawiać portu 2283 bezpośrednio na hoście (ruch tylko przez Traefika):
-    # ports: !reset []
+    ports: !reset []
     devices:
       - /dev/dri:/dev/dri
     volumes:

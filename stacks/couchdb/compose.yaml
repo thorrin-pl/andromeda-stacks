@@ -2,7 +2,7 @@ name: couchdb
 
 services:
   couchdb:
-    image: couchdb:3.5.3
+    image: couchdb:3.5.4
     container_name: couchdb
     restart: unless-stopped
     security_opt:

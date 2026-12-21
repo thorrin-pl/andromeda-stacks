@@ -11,6 +11,7 @@ services:
 
     environment:
       TZ: ${TZ:-Europe/Warsaw}
+      ROUTER_BASE_PATH: ""
 
     volumes:
       - config:/config

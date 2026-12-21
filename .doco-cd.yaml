@@ -5,10 +5,14 @@ compose_files:
   - compose.yaml
 ---
 working_dir: stacks/
+prune_images: true      # Prune images that are no longer in use after a deployment. If the image is still used by any other container, it won't get deleted.
+remove_orphans: true    # Remove/Prune containers/services that are not (or no longer) defined in the Compose file.
 auto_discovery:
   enabled: true
   depth: 1
-  delete: true
+  delete: true          # Auto-remove obsolete auto-discovered deployments that are no longer present in the working directory
+  remove_images: true   # Remove images of auto-discovered deployments when they are deleted
+  remove_volumes: false # Remove volumes of auto-discovered deployments when they are deleted
 env_files:
   - ../global.sops.env
   - .env

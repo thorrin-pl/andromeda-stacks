@@ -11,7 +11,10 @@ updates:
     open-pull-requests-limit: 10
     commit-message:
       prefix: "chore(deps)"
-    # Opcjonalnie: wyklucz bazy danych, które aktualizujesz tylko ręcznie z główną aplikacją
+    groups:
+      immich:
+        patterns:
+          - "ghcr.io/immich-app/immich-*"
     ignore:
       - dependency-name: "*postgres*"
       - dependency-name: "*pgvecto*"
@@ -19,3 +22,4 @@ updates:
       - dependency-name: "*redis*"
       - dependency-name: "*valkey*"
       - dependency-name: "*meilisearch*"
+      - dependency-name: "*karakeep-chrome*"

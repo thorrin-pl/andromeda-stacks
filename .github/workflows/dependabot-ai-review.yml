@@ -10,7 +10,6 @@ permissions:
 
 jobs:
   ai-review:
-    # Uruchamiaj tylko dla PR od Dependabota (usuń warunek, jeśli chcesz testować na swoich PR)
     if: github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
 
@@ -29,7 +28,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           python3 - << 'EOF'
-          import json, os, subprocess, urllib.request, sys
+          import difflib, json, os, re, subprocess, sys, urllib.request
           from pathlib import Path
 
           api_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
@@ -45,7 +44,54 @@ jobs:
               ["git", "diff", "--name-only", f"origin/{base_ref}...HEAD"], text=True
           ).splitlines()
 
-          # Zbierz jawne pliki compose/override z katalogów dotkniętych przez PR
+          # Mapa aplikacji wymagających porównania oficjalnego compose upstream
+          UPSTREAM_APPS = {
+              "immich": {
+                  "image": "ghcr.io/immich-app/immich-server",
+                  "url": "https://github.com/immich-app/immich/releases/download/v{ver}/docker-compose.yml",
+              },
+              "karakeep": {
+                  "image": "ghcr.io/karakeep-app/karakeep",
+                  "url": "https://raw.githubusercontent.com/karakeep-app/karakeep/refs/tags/v{ver}/docker/docker-compose.yml",
+              },
+              "paperless": {
+                  "image": "ghcr.io/paperless-ngx/paperless-ngx",
+                  "url": "https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/refs/tags/v{ver}/docker/compose/docker-compose.postgres.yml",
+              },
+          }
+
+          def fetch_text(url):
+              req = urllib.request.Request(url, headers={"User-Agent": "github-actions-ai-review"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return r.read().decode("utf-8", errors="ignore")
+
+          upstream_diff_text = ""
+          upstream_note = ""
+
+          for app, cfg in UPSTREAM_APPS.items():
+              if any(f.startswith(f"stacks/{app}/") for f in changed_files):
+                  img_esc = re.escape(cfg["image"])
+                  old_m = re.search(rf"^-.*{img_esc}:v?([0-9][^\s\"'@]*)", diff, re.M)
+                  new_m = re.search(rf"^\+.*{img_esc}:v?([0-9][^\s\"'@]*)", diff, re.M)
+                  if old_m and new_m:
+                      old_v, new_v = old_m.group(1), new_m.group(1)
+                      try:
+                          old_yml = fetch_text(cfg["url"].format(ver=old_v)).splitlines(keepends=True)
+                          new_yml = fetch_text(cfg["url"].format(ver=new_v)).splitlines(keepends=True)
+                          udiff = "".join(difflib.unified_diff(
+                              old_yml, new_yml,
+                              fromfile=f"upstream/{app}-v{old_v}.yml",
+                              tofile=f"upstream/{app}-v{new_v}.yml",
+                          ))
+                          if udiff.strip():
+                              upstream_diff_text = udiff[:10000]
+                              upstream_note = f"UWAGA: Oficjalny compose upstream dla {app} ZMIENIŁ SIĘ między v{old_v} a v{new_v}."
+                          else:
+                              upstream_note = f"Oficjalny compose upstream dla {app} NIE uległ żadnym zmianom między v{old_v} a v{new_v}."
+                      except Exception as e:
+                          upstream_note = f"Nie udało się pobrać oficjalnego compose upstream dla {app} (v{old_v} -> v{new_v}): {e}"
+
+          # Zbierz jawne pliki z katalogów dotkniętych przez PR
           stack_dirs = {Path(f).parent for f in changed_files if Path(f).parent != Path(".")}
           context_files = []
           for d in sorted(stack_dirs):
@@ -55,7 +101,6 @@ jobs:
                   if not p.is_file():
                       continue
                   name = p.name.lower()
-                  # Pomijaj zaszyfrowane sekrety SOPS
                   if "sops" in name or "secret" in name:
                       continue
                   if name.endswith((".yml", ".yaml", ".env")):
@@ -63,15 +108,21 @@ jobs:
                       context_files.append(f"### Plik: {p}\n```yaml\n{content}\n```")
 
           prompt = f"""Jesteś inżynierem DevOps sprawdzającym Pull Request z aktualizacją obrazu Docker w homelabie GitOps (Docker Compose + Doco-CD).
-          Przeanalizuj poniższy diff, opis PR (Release Notes) oraz aktualne pliki stacka.
+          Przeanalizuj poniższy diff, opis PR (Release Notes), aktualne pliki stacka oraz ewentualny diff oficjalnego compose z repozytorium twórców.
 
           TYTUŁ PR: {os.environ['PR_TITLE']}
 
           OPIS PR / RELEASE NOTES:
           {os.environ.get('PR_BODY', '')[:12000]}
 
-          DIFF:
+          DIFF PR:
           {diff[:6000]}
+
+          STATUS OFICJALNEGO COMPOSE UPSTREAM:
+          {upstream_note or "Nie dotyczy (prosty stack)."}
+
+          DIFF OFICJALNEGO COMPOSE UPSTREAM:
+          {upstream_diff_text or "Brak zmian."}
 
           KONTEKST STACKA:
           {"".join(context_files)[:12000]}
@@ -82,10 +133,11 @@ jobs:
             "risk_level": "LOW" | "MEDIUM" | "HIGH",
             "summary": "Krótkie podsumowanie zmian po polsku (2-3 zdania)",
             "breaking_changes": ["lista wykrytych breaking changes lub pusta lista"],
-            "required_actions": ["konkretne kroki do wykonania w compose/override/.env lub pusta lista"]
+            "required_actions": ["konkretne zmiany do dopisania w compose.yaml/.env lub kroki migracji, albo pusta lista"]
           }}
           Zasady:
-          - Jeśli aktualizacja to major version lub w Release Notes są breaking changes, zmiany zmiennych środowiskowych, wolumenów lub wymagane migracje bazy -> ustaw safe_to_merge: false.
+          - Jeśli oficjalny compose upstream zmienił obrazy pomocnicze (Postgres, VectorChord, Valkey/Redis, Meilisearch), wolumeny, porty lub zmienne środowiskowe -> opisz to w required_actions i ustaw safe_to_merge: false.
+          - Jeśli aktualizacja to major version lub w Release Notes są breaking changes / migracje bazy -> ustaw safe_to_merge: false.
           - Jeśli brakuje Release Notes dla dużej zmiany (minor/major) -> ustaw risk_level: MEDIUM i safe_to_merge: false.
           """
 
@@ -116,10 +168,22 @@ jobs:
               "",
               result.get("summary", ""),
           ]
+          if upstream_note:
+              lines += ["", f"> **Upstream Compose:** {upstream_note}"]
           if result.get("breaking_changes"):
               lines += ["", "### 🚨 Wykryte Breaking Changes"] + [f"- {x}" for x in result["breaking_changes"]]
           if result.get("required_actions"):
               lines += ["", "### 🛠️ Wymagane działania"] + [f"- {x}" for x in result["required_actions"]]
+          if upstream_diff_text:
+              lines += [
+                  "",
+                  "<details><summary>📄 Zobacz diff oficjalnego compose upstream</summary>",
+                  "",
+                  "```diff",
+                  upstream_diff_text,
+                  "```",
+                  "</details>",
+              ]
 
           Path("ai_comment.md").write_text("\n".join(lines), encoding="utf-8")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:

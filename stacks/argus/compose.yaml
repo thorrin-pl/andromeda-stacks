@@ -16,7 +16,7 @@ services:
     mem_limit: 64m
 
   argus:
-    image: ghcr.io/release-argus/argus:0.43.5
+    image: ghcr.io/release-argus/argus:0.43.6
     container_name: argus
     restart: unless-stopped
     security_opt:

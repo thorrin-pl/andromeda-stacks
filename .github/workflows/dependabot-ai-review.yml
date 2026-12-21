@@ -1,0 +1,140 @@
+name: AI Breaking Changes Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ai-review:
+    # Uruchamiaj tylko dla PR od Dependabota (usuń warunek, jeśli chcesz testować na swoich PR)
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Analyze PR with DeepSeek
+        id: review
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          python3 - << 'EOF'
+          import json, os, subprocess, urllib.request, sys
+          from pathlib import Path
+
+          api_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+          if not api_key:
+              print("BŁĄD: Brak DEEPSEEK_API_KEY (dodaj go w Settings -> Secrets -> Dependabot).")
+              sys.exit(1)
+
+          base_ref = os.environ["BASE_REF"]
+          diff = subprocess.check_output(
+              ["git", "diff", f"origin/{base_ref}...HEAD"], text=True
+          )
+          changed_files = subprocess.check_output(
+              ["git", "diff", "--name-only", f"origin/{base_ref}...HEAD"], text=True
+          ).splitlines()
+
+          # Zbierz jawne pliki compose/override z katalogów dotkniętych przez PR
+          stack_dirs = {Path(f).parent for f in changed_files if Path(f).parent != Path(".")}
+          context_files = []
+          for d in sorted(stack_dirs):
+              if not d.exists():
+                  continue
+              for p in sorted(d.iterdir()):
+                  if not p.is_file():
+                      continue
+                  name = p.name.lower()
+                  # Pomijaj zaszyfrowane sekrety SOPS
+                  if "sops" in name or "secret" in name:
+                      continue
+                  if name.endswith((".yml", ".yaml", ".env")):
+                      content = p.read_text(errors="ignore")[:8000]
+                      context_files.append(f"### Plik: {p}\n```yaml\n{content}\n```")
+
+          prompt = f"""Jesteś inżynierem DevOps sprawdzającym Pull Request z aktualizacją obrazu Docker w homelabie GitOps (Docker Compose + Doco-CD).
+          Przeanalizuj poniższy diff, opis PR (Release Notes) oraz aktualne pliki stacka.
+
+          TYTUŁ PR: {os.environ['PR_TITLE']}
+
+          OPIS PR / RELEASE NOTES:
+          {os.environ.get('PR_BODY', '')[:12000]}
+
+          DIFF:
+          {diff[:6000]}
+
+          KONTEKST STACKA:
+          {"".join(context_files)[:12000]}
+
+          Zwróć WYŁĄCZNIE poprawny obiekt JSON w strukturze:
+          {{
+            "safe_to_merge": true/false,
+            "risk_level": "LOW" | "MEDIUM" | "HIGH",
+            "summary": "Krótkie podsumowanie zmian po polsku (2-3 zdania)",
+            "breaking_changes": ["lista wykrytych breaking changes lub pusta lista"],
+            "required_actions": ["konkretne kroki do wykonania w compose/override/.env lub pusta lista"]
+          }}
+          Zasady:
+          - Jeśli aktualizacja to major version lub w Release Notes są breaking changes, zmiany zmiennych środowiskowych, wolumenów lub wymagane migracje bazy -> ustaw safe_to_merge: false.
+          - Jeśli brakuje Release Notes dla dużej zmiany (minor/major) -> ustaw risk_level: MEDIUM i safe_to_merge: false.
+          """
+
+          req = urllib.request.Request(
+              "https://api.deepseek.com/chat/completions",
+              data=json.dumps({
+                  "model": "deepseek-chat",
+                  "response_format": {"type": "json_object"},
+                  "temperature": 0.1,
+                  "messages": [{"role": "user", "content": prompt}],
+              }).encode("utf-8"),
+              headers={
+                  "Authorization": f"Bearer {api_key}",
+                  "Content-Type": "application/json",
+              },
+          )
+
+          with urllib.request.urlopen(req, timeout=60) as resp:
+              data = json.loads(resp.read().decode("utf-8"))
+
+          result = json.loads(data["choices"][0]["message"]["content"])
+          safe = result.get("safe_to_merge", False)
+          risk = result.get("risk_level", "HIGH")
+          icon = "✅" if safe else "⚠️"
+
+          lines = [
+              f"## {icon} DeepSeek AI Review — Ryzyko: `{risk}`",
+              "",
+              result.get("summary", ""),
+          ]
+          if result.get("breaking_changes"):
+              lines += ["", "### 🚨 Wykryte Breaking Changes"] + [f"- {x}" for x in result["breaking_changes"]]
+          if result.get("required_actions"):
+              lines += ["", "### 🛠️ Wymagane działania"] + [f"- {x}" for x in result["required_actions"]]
+
+          Path("ai_comment.md").write_text("\n".join(lines), encoding="utf-8")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"safe={'true' if safe else 'false'}\n")
+          EOF
+
+      - name: Post PR comment
+        if: always() && hashFiles('ai_comment.md') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr comment "$PR_URL" --body-file ai_comment.md
+
+      - name: Enforce safety gate
+        if: steps.review.outputs.safe != 'true'
+        run: |
+          echo "AI oznaczyło aktualizację jako wymagającą ręcznej weryfikacji."
+          exit 1

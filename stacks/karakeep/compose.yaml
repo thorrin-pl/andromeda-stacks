@@ -1,26 +1,57 @@
+name: karakeep
+
 services:
   web:
+    container_name: karakeep
     image: ghcr.io/karakeep-app/karakeep:0.36.0
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: # wczytanie klucza OpenAI z pliku sekretu
+      - /bin/sh
+      - -lc
+      - |
+        export OPENAI_API_KEY="$$(cat /run/secrets/gemini_api_key)"
+        exec /init
+    secrets:
+      - gemini_api_key
     volumes:
-      # By default, the data is stored in a docker volume called "data".
-      # If you want to mount a custom directory, change the volume mapping to:
-      # - /path/to/your/directory:/data
       - data:/data
-    ports:
-      - 3000:3000
     env_file:
       - .env
+      - secrets.sops.env
     environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      NEXTAUTH_URL: https://karakeep.${DOMAIN_NAME}
       MEILI_ADDR: http://meilisearch:7700
       BROWSER_WEB_URL: http://chrome:9222
-      # OPENAI_API_KEY: ...
-
-      # You almost never want to change the value of the DATA_DIR variable.
-      # If you want to mount a custom directory, change the volume mapping above instead.
       DATA_DIR: /data # DON'T CHANGE THIS
+    networks:
+      - default
+      - proxy
+    # ports:
+    #   - 3000:3000
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.karakeep.rule: Host(`karakeep.${DOMAIN_NAME}`)
+      traefik.http.routers.karakeep.entrypoints: websecure
+      traefik.http.routers.karakeep.tls.certresolver: letsencrypt
+      traefik.http.services.karakeep.loadbalancer.server.port: "3000"
+
+      homepage.group: docs
+      homepage.name: Karakeep
+      homepage.icon: sh-karakeep
+      homepage.href: https://karakeep.${DOMAIN_NAME}
+      homepage.description: Bookmarks and web archivization
+
+      docker-volume-backup.stop-during-backup: "karakeep"
+
   chrome:
-    image: ghcr.io/karakeep-app/karakeep-chrome:release@sha256:c3c6c4c0ec25cc0a843bbf3bc92f51f6c4ba0bbf2bbcbef97854fc83cf88196d
+    container_name: karakeep-chrome
+    image: ghcr.io/karakeep-app/karakeep-chrome:release
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     init: true
     command:
@@ -29,16 +60,63 @@ services:
       - --hide-scrollbars
       - --disable-blink-features=AutomationControlled
       - --window-size=1440,900
+  
   meilisearch:
+    container_name: karakeep-meilisearch
     image: getmeili/meilisearch:v1.55.0
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     env_file:
       - .env
+      - secrets.sops.env
     environment:
       MEILI_NO_ANALYTICS: "true"
+      #   MEILI_UPGRADE_DB: "true" # tylko na czas podbicia wersji
     volumes:
       - meilisearch:/meili_data
+    labels:
+      docker-volume-backup.stop-during-backup: "karakeep"
+
+  backup:
+    container_name: karakeep-backup
+    image: offen/docker-volume-backup:v2
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      BACKUP_CRON_EXPRESSION: "0 3 * * *"
+      BACKUP_FILENAME: "karakeep-data-%Y-%m-%dT%H-%M-%S.tar.gz"
+      BACKUP_PRUNING_PREFIX: "karakeep-data-"
+      BACKUP_RETENTION_DAYS: "7"
+      BACKUP_STOP_DURING_BACKUP_LABEL: "karakeep"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - data:/backup/data:ro
+      - meilisearch:/backup/meilisearch:ro
+      - type: volume
+        source: backups
+        target: /archive
+        volume:
+          nocopy: true
+
+secrets:
+  gemini_api_key:
+    file: ./gemini_api_key.sops.secret
+
+networks:
+  default:
+  proxy:
+    external: true
 
 volumes:
-  meilisearch:
   data:
+  meilisearch:
+
+  backups:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/Backup/apps-docker/karakeep"

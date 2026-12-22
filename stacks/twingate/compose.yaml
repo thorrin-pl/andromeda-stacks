@@ -1,0 +1,21 @@
+name: twingate
+
+services:
+  connector:
+    container_name: twingate-connector
+    image: twingate/connector:1.98.0
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - secrets.sops.env
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      TWINGATE_LOG_LEVEL: "3"
+      TWINGATE_LOG_ANALYTICS: "v3"
+      TWINGATE_LABEL_HOSTNAME: "andromeda"
+      TWINGATE_LABEL_DEPLOYED_BY: "docker"
+
+    sysctls:
+      net.ipv4.ping_group_range: "0 2147483647"
+    mem_limit: 128m

@@ -14,9 +14,10 @@ services:
       BACKREST_EXTERNAL_CONFIG: /config/config.json
       XDG_CACHE_HOME: /cache
     volumes:
-      - ./config.json:/config/config.json:ro
-      - backrest_data:/data
-      - backrest_cache:/cache
+      - ./config.json:/etc/backrest/config.json:ro
+      - config:/config
+      - data:/data
+      - cache:/cache
       - /var/lib/docker/volumes:/source/volumes:ro
       - /var/run/docker.sock:/var/run/docker.sock
     secrets:
@@ -38,7 +39,7 @@ services:
       homepage.group: infra
       homepage.name: Backrest (Andromeda)
       homepage.icon: sh-backrest
-      homepage.href: https://backrest-andromeda.${DOMAIN_NAME}
+      homepage.href: https://backrest.andromeda.${DOMAIN_NAME}
       homepage.description: Backup wolumenów Docker
 
 networks:
@@ -46,8 +47,9 @@ networks:
     external: true
 
 volumes:
-  backrest_data:
-  backrest_cache:
+  config:
+  data:
+  cache:
 
 secrets:
   hyperion_rest_pass:

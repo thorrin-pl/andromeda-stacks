@@ -1,7 +1,7 @@
 name: audiobookshelf
 services:
   audiobookshelf:
-    image: ghcr.io/advplyr/audiobookshelf:3.0.0
+    image: ghcr.io/advplyr/audiobookshelf:3.0.1
     container_name: audiobookshelf
     restart: unless-stopped
     security_opt: [ no-new-privileges:true ]

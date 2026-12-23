@@ -1,0 +1,62 @@
+name: backrest
+
+services:
+  backrest:
+    image: garethgeorge/backrest:v1.15.1
+    container_name: backrest
+    hostname: andromeda
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      BACKREST_DATA: /data
+      BACKREST_EXTERNAL_CONFIG: /config/config.json
+      XDG_CACHE_HOME: /cache
+    volumes:
+      - ./config.json:/config/config.json:ro
+      - backrest_data:/data
+      - backrest_cache:/cache
+      - /var/lib/docker/volumes:/source/volumes:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    secrets:
+      - hyperion_rest_pass
+      - restic_hyperion_pass
+      - restic_b2_pass
+      - b2_access_key_id
+      - b2_secret_access_key
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.backrest.rule: Host(`backrest-andromeda.${DOMAIN_NAME}`)
+      traefik.http.routers.backrest.entrypoints: websecure
+      traefik.http.routers.backrest.tls.certresolver: letsencrypt
+      traefik.http.services.backrest.loadbalancer.server.port: "9898"
+
+      homepage.group: infra
+      homepage.name: Backrest (Andromeda)
+      homepage.icon: sh-backrest
+      homepage.href: https://backrest-andromeda.${DOMAIN_NAME}
+      homepage.description: Backup wolumenów Docker
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  backrest_data:
+  backrest_cache:
+
+secrets:
+  hyperion_rest_pass:
+    file: ./hyperion_rest_pass.sops.secret
+  restic_hyperion_pass:
+    file: ./restic_hyperion_pass.sops.secret
+  restic_b2_pass:
+    file: ./restic_b2_pass.sops.secret
+  b2_access_key_id:
+    file: ./b2_access_key_id.sops.secret
+  b2_secret_access_key:
+    file: ./b2_secret_access_key.sops.secret

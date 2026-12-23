@@ -1,0 +1,118 @@
+{
+  "modno": 1,
+  "version": 4,
+  "instance": "andromeda",
+  "repos": [
+    {
+      "id": "hyperion-rest",
+      "uri": "rest:http://10.10.10.1:8000/andromeda",
+      "password": "${file:/run/secrets/restic_hyperion_pass}",
+      "env": [
+        "RESTIC_REST_USERNAME=andromeda",
+        "RESTIC_REST_PASSWORD=${file:/run/secrets/hyperion_rest_pass}"
+      ],
+      "flags": [],
+      "autoUnlock": true,
+      "prunePolicy": {
+        "schedule": {
+          "cron": "0 4 * * 0",
+          "clock": "CLOCK_LOCAL"
+        },
+        "maxUnusedPercent": 10
+      },
+      "checkPolicy": {
+        "schedule": {
+          "cron": "0 5 1 * *",
+          "clock": "CLOCK_LOCAL"
+        },
+        "readDataSubsetPercent": 5
+      }
+    },
+    {
+      "id": "b2-volumes",
+      "uri": "s3:https://s3.eu-central-003.backblazeb2.com/homelab-akr-volumes-offsite",
+      "password": "${file:/run/secrets/restic_b2_pass}",
+      "env": [
+        "AWS_ACCESS_KEY_ID=${file:/run/secrets/b2_access_key_id}",
+        "AWS_SECRET_ACCESS_KEY=${file:/run/secrets/b2_secret_access_key}"
+      ],
+      "flags": [
+        "--pack-size",
+        "64"
+      ],
+      "autoUnlock": true,
+      "prunePolicy": {
+        "schedule": {
+          "cron": "0 7 * * 0",
+          "clock": "CLOCK_LOCAL"
+        },
+        "maxUnusedPercent": 10
+      },
+      "checkPolicy": {
+        "schedule": {
+          "cron": "0 8 15 * *",
+          "clock": "CLOCK_LOCAL"
+        },
+        "readDataSubsetPercent": 1
+      }
+    }
+  ],
+  "plans": [
+    {
+      "id": "plan-volumes-hyperion",
+      "repo": "hyperion-rest",
+      "paths": [
+        "/source/volumes"
+      ],
+      "excludes": [
+        "/source/volumes/*cache*",
+        "/source/volumes/*backrest*",
+        "**/cache",
+        "**/logs"
+      ],
+      "backup_flags": [
+        "--iexclude",
+        "*cache*"
+      ],
+      "schedule": {
+        "cron": "0 3 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "retention": {
+        "policyTimeBucketed": {
+          "daily": 7,
+          "weekly": 4,
+          "monthly": 6
+        }
+      }
+    },
+    {
+      "id": "plan-volumes-b2",
+      "repo": "b2-volumes",
+      "paths": [
+        "/source/volumes"
+      ],
+      "excludes": [
+        "/source/volumes/*cache*",
+        "/source/volumes/*backrest*",
+        "**/cache",
+        "**/logs"
+      ],
+      "backup_flags": [
+        "--iexclude",
+        "*cache*"
+      ],
+      "schedule": {
+        "cron": "0 5 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "retention": {
+        "policyTimeBucketed": {
+          "daily": 7,
+          "weekly": 4,
+          "monthly": 3
+        }
+      }
+    }
+  ]
+}

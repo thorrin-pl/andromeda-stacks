@@ -30,7 +30,7 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: proxy
-      traefik.http.routers.backrest.rule: Host(`backrest-andromeda.${DOMAIN_NAME}`)
+      traefik.http.routers.backrest.rule: Host(`backrest.andromeda.${DOMAIN_NAME}`)
       traefik.http.routers.backrest.entrypoints: websecure
       traefik.http.routers.backrest.tls.certresolver: letsencrypt
       traefik.http.services.backrest.loadbalancer.server.port: "9898"

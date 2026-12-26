@@ -14,7 +14,11 @@ services:
           reference: main
           interval: 180s
       SOPS_AGE_KEY_FILE: "/secrets/age.key"
+      WEBHOOK_SECRET_FILE: /run/secrets/webhook_secret
     
+    secrets:
+      - webhook_secret
+          
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - doco_cd_data:/data
@@ -26,5 +30,18 @@ services:
       start_period: 15s
       retries: 3
 
+    networks:
+      tunnel:
+        aliases:
+          - doco-cd
+
+secrets:
+  webhook_secret:
+    file: ./webhook_secret.sops.secret
+
 volumes:
   doco_cd_data:
+
+networks:
+  tunnel:
+    external: true

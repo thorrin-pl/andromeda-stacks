@@ -1,0 +1,25 @@
+name: cloudflared
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.2.0 # przypnij aktualny tag z Docker Hub
+    container_name: cloudflared
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN_FILE: /run/secrets/tunnel_token
+    secrets:
+      - tunnel_token
+    networks:
+      - tunnel
+    mem_limit: 64m
+
+secrets:
+  tunnel_token:
+    file: ./tunnel_token.sops.secret
+
+networks:
+  tunnel:
+    external: true

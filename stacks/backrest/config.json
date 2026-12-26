@@ -3,6 +3,7 @@
   "repos": [
     {
       "id": "hyperion-rest",
+      "autoInitialize": true,
       "uri": "rest:http://10.10.10.1:8000/andromeda",
       "password": "${file:/run/secrets/restic_hyperion_pass}",
       "env": [
@@ -28,6 +29,7 @@
     },
     {
       "id": "b2-volumes",
+      "autoInitialize": true,
       "uri": "s3:https://s3.eu-central-003.backblazeb2.com/homelab-akr-volumes-offsite",
       "password": "${file:/run/secrets/restic_b2_pass}",
       "env": [

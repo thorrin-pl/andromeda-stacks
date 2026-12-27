@@ -1,0 +1,44 @@
+name: backrest-test
+
+services:
+  backrest-test:
+    image: garethgeorge/backrest:v1.15.1
+    container_name: backrest-test
+    hostname: andromeda
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      BACKREST-test_DATA: /data
+      XDG_CACHE_HOME: /cache
+    volumes:
+      - config:/config
+      - data:/data
+      - cache:/cache
+      - /var/lib/docker/volumes:/source/volumes:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.backrest-test.rule: Host(`backrest-test.andromeda.${DOMAIN_NAME}`)
+      traefik.http.routers.backrest-test.entrypoints: websecure
+      traefik.http.routers.backrest-test.tls.certresolver: letsencrypt
+      traefik.http.services.backrest-test.loadbalancer.server.port: "9898"
+
+      homepage.group: test
+      homepage.name: Backrest-test Test (Andromeda)
+      homepage.icon: sh-backrest-test
+      homepage.href: https://backrest-test.andromeda.${DOMAIN_NAME}
+      homepage.description: Backup wolumenów Docker
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  config:
+  data:
+  cache:

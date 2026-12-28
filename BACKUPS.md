@@ -2,12 +2,13 @@
 
 > Plik generowany automatycznie przez GitHub Actions z `x-backup:`, `labels:` oraz `environment:` / jawnych `env_file:` w plikach `compose.yaml`. Nie edytuj ręcznie.
 
-Usługi z backupem: **9** | `strategy: none`: **17** | Bez deklaracji: **3**
+Usługi z backupem: **10** | `strategy: none`: **17** | Bez deklaracji: **2**
 
 | Stack / Usługa | Strategia | Harmonogram | Cel / Zakres | Retencja | Odtwarzanie | Uwagi |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`audiobookshelf`](stacks/audiobookshelf/compose.yaml)<br>`audiobookshelf` | `builtin-gui` | `0 3 * * *` | cel: `/backups`<br>dane: `config`, `metadata` | — | UI: Settings -> Backups | Retencja i harmonogram siedzą w SQLite (/config) |
 | [`couchdb`](stacks/couchdb/compose.yaml)<br>`couchdb` | `sidecar` | `0 3 * * *` | cel: `backups`<br>dane: `couchdb_data` | 7 dni | — | prefix: `couchdb-data-` |
+| [`forgejo`](stacks/forgejo/compose.yaml)<br>`forgejo` | `sidecar` | `0 3 * * *` | cel: `backups`<br>dane: `data` | 7 dni | — | prefix: `forgejo-data-` |
 | [`hermes`](stacks/hermes/compose.yaml)<br>`hermes-agent` | `sidecar` | `0 3 * * *` | cel: `backups`<br>dane: `hermes_data`<br>pomiń: `^/backup/data/(installs/[^/]+/(environments\|pm-runtime)\|cache/(uv\|scratch))/` | 7 dni | — | prefix: `hermes-data-` |
 | [`immich`](stacks/immich/compose.yaml)<br>`immich-server` | `builtin-gui` | `0 3 * * *` | cel: `/data/backups`<br>dane: `postgres_data` | — | UI: Restore | Retencja 7 dni |
 | [`jellyfin`](stacks/jellyfin/compose.yaml)<br>`jellyfin` | `sidecar` | `0 3 * * *` | cel: `backups`<br>dane: `config` | 7 dni | — | prefix: `jellyfin-config-` |
@@ -20,7 +21,6 @@ Usługi z backupem: **9** | `strategy: none`: **17** | Bez deklaracji: **3**
 
 - [`backrest`](stacks/backrest/compose.yaml) — `backrest`
 - [`backrest-test`](stacks/backrest-test/compose.yaml) — `backrest-test`
-- [`forgejo`](stacks/forgejo/compose.yaml) — `forgejo`
 
 <details><summary>Usługi bez backupu (<code>strategy: none</code>) — 17</summary>
 

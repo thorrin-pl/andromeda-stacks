@@ -47,7 +47,7 @@ services:
           nocopy: true  # Zapobiega kopiowaniu plików startowych z obrazu na NFS
     
     networks: [ proxy ]
-    ports:
+    # ports:
       # - "4533:4533"   # Web UI / API (może być zamknięty w LAN jeśli tylko reverse proxy)
       # - "4534:4534"   # DLNA/UPnP
       # - "1900:1900/udp"   # SSDP discovery

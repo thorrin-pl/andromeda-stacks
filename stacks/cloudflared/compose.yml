@@ -2,7 +2,7 @@ name: cloudflared
 
 services:
   cloudflared:
-    image: cloudflare/cloudflared:2026.2.0 # przypnij aktualny tag z Docker Hub
+    image: cloudflare/cloudflared:2026.12.2 # przypnij aktualny tag z Docker Hub
     container_name: cloudflared
     restart: unless-stopped
     x-backup: { strategy: none }

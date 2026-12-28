@@ -9,6 +9,14 @@ services:
     # ports:
     #   - 8078:80
 
+    x-backup:
+      strategy: builtin-gui          # builtin-gui | builtin-env | ofelia | sidecar | none
+      schedule: "0 3 * * *"          # tylko dla GUI, bo nie ma tego w ENV ani labels
+      target: /backups
+      includes: [config, metadata]
+      restore: "UI: Settings -> Backups"
+      note: "Retencja i harmonogram siedzą w SQLite (/config)"
+
     environment:
       TZ: ${TZ:-Europe/Warsaw}
       ROUTER_BASE_PATH: ""
@@ -81,6 +89,7 @@ services:
       # AUTH_TOKEN: "jakis_sekret" # Opcjonalnie: token autoryzacji (nie jest konieczny w zamkniętej sieci default)
     volumes:
       - abs-agg-data:/app/data
+    x-backup: { strategy: none }
 
   lubimyczytac-abs:
     image: lakafior/lubimyczytac-abs:latest
@@ -88,6 +97,7 @@ services:
     security_opt: [ no-new-privileges:true ]
     # ports:
     #   - "3000:3000"
+    x-backup: { strategy: none }
 
 networks:
   default:

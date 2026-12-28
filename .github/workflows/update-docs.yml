@@ -1,0 +1,58 @@
+name: Update Backup Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "stacks/*/compose.yaml"
+      - "stacks/*/*.env"
+      - "doco-cd/compose.yaml"
+      - "scripts/gen-docs.py"
+      - ".github/workflows/update-docs.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "stacks/*/compose.yaml"
+      - "stacks/*/*.env"
+      - "doco-cd/compose.yaml"
+      - "scripts/gen-docs.py"
+      - ".github/workflows/update-docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-docs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install --quiet pyyaml
+
+      - name: Generate and validate BACKUPS.md
+        run: python3 scripts/gen-docs.py
+
+      - name: Commit updated BACKUPS.md
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git add BACKUPS.md
+          if git diff --cached --quiet; then
+            echo "Brak zmian w BACKUPS.md"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: regenerate BACKUPS.md [skip ci]"
+          git push

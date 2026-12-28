@@ -41,6 +41,7 @@ services:
         gw_priority: 1
     # ports:
     #   - "8000:8000"
+
     volumes:
       - data:/usr/src/paperless/data
       - media:/usr/src/paperless/media
@@ -54,6 +55,7 @@ services:
         target: /usr/src/paperless/consume
         volume:
           nocopy: true
+    
     environment:
       PAPERLESS_REDIS: redis://broker:6379
       PAPERLESS_DBHOST: db
@@ -66,9 +68,15 @@ services:
       PAPERLESS_SECRET_KEY_FILE: /run/secrets/secret_key
       PAPERLESS_OCR_LANGUAGE: pol+eng
       PAPERLESS_OCR_LANGUAGES: pol
+    
     secrets:
       - db_password
       - secret_key
+    
+    x-backup:
+      target: /export
+      restore: "document_importer ../export"
+    
     labels:
       traefik.enable: "true"
       traefik.docker.network: proxy

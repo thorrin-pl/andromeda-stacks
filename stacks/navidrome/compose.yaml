@@ -5,6 +5,9 @@ services:
     restart: unless-stopped
     networks: [ proxy ]
     
+    x-backup:
+      restore: "navidrome backup restore --backup-file <plik.db>"
+      
     environment:
       TZ: ${TZ:-Europe/Warsaw}
       ND_LOGLEVEL: info

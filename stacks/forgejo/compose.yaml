@@ -39,9 +39,39 @@ services:
       homepage.href: https://git.${DOMAIN_NAME}
       homepage.description: Lokalny serwer Git
 
+      docker-volume-backup.stop-during-backup: "forgejo"
+
+  backup:
+    image: offen/docker-volume-backup:v2
+    container_name: forgejo-backup
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      BACKUP_CRON_EXPRESSION: "0 3 * * *"
+      BACKUP_FILENAME: "forgejo-data-%Y-%m-%dT%H-%M-%S.tar.gz"
+      BACKUP_PRUNING_PREFIX: "forgejo-data-"
+      BACKUP_RETENTION_DAYS: "7"
+      BACKUP_STOP_DURING_BACKUP_LABEL: "forgejo"
+    volumes:
+      - data:/backup/data:ro
+      - type: volume
+        source: backups
+        target: /archive
+        volume:
+          nocopy: true
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
 networks:
   proxy:
     external: true
 
 volumes:
   data:
+  backups:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/Backup/apps-docker/forgejo"

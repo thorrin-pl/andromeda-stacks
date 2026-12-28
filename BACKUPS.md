@@ -2,7 +2,7 @@
 
 > Plik generowany automatycznie przez GitHub Actions z `x-backup:`, `labels:` oraz `environment:` / jawnych `env_file:` w plikach `compose.yaml`. Nie edytuj ręcznie.
 
-Usługi z backupem: **10** | `strategy: none`: **17** | Bez deklaracji: **2**
+Usługi z backupem: **10** | `strategy: none`: **17** | Bez deklaracji: **0**
 
 | Stack / Usługa | Strategia | Harmonogram | Cel / Zakres | Retencja | Odtwarzanie | Uwagi |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -16,11 +16,6 @@ Usługi z backupem: **10** | `strategy: none`: **17** | Bez deklaracji: **2**
 | [`navidrome`](stacks/navidrome/compose.yaml)<br>`navidrome` | `builtin-env` | `0 3 * * *` | cel: `/backups` | 7 kopii | navidrome backup restore --backup-file <plik.db> | — |
 | [`paperless`](stacks/paperless/compose.yaml)<br>`webserver` | `ofelia` | `0 0 3 * * *` | cel: `/export` | — | document_importer ../export | paperless-export: `document_exporter ../export -d -p` |
 | [`wallos`](stacks/wallos/compose.yaml)<br>`wallos` | `sidecar` | `0 3 * * *` | cel: `backups`<br>dane: `db`, `logos` | 7 dni | — | prefix: `wallos-data-` |
-
-## Usługi bez deklaracji ani wykrytego backupu
-
-- [`backrest`](stacks/backrest/compose.yaml) — `backrest`
-- [`backrest-test`](stacks/backrest-test/compose.yaml) — `backrest-test`
 
 <details><summary>Usługi bez backupu (<code>strategy: none</code>) — 17</summary>
 

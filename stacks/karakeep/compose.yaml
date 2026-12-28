@@ -52,6 +52,7 @@ services:
     image: ghcr.io/karakeep-app/karakeep-chrome:release
     security_opt:
       - no-new-privileges:true
+    x-backup: { strategy: none }
     restart: unless-stopped
     init: true
     command:
@@ -66,6 +67,7 @@ services:
     image: getmeili/meilisearch:v1.55.0
     security_opt:
       - no-new-privileges:true
+    x-backup: { strategy: none }
     restart: unless-stopped
     env_file:
       - .env
@@ -75,8 +77,6 @@ services:
       #   MEILI_UPGRADE_DB: "true" # tylko na czas podbicia wersji
     volumes:
       - meilisearch:/meili_data
-    labels:
-      docker-volume-backup.stop-during-backup: "karakeep"
 
   backup:
     container_name: karakeep-backup
@@ -94,7 +94,6 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - data:/backup/data:ro
-      - meilisearch:/backup/meilisearch:ro
       - type: volume
         source: backups
         target: /archive

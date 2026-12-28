@@ -8,6 +8,14 @@ services:
     security_opt:
       - no-new-privileges:true
 
+    x-backup:
+      strategy: builtin-gui          # builtin-gui | builtin-env | ofelia | sidecar | none
+      schedule: "0 3 * * *"          # tylko dla GUI, bo nie ma tego w ENV ani labels
+      target: /data/backups
+      includes: [postgres_data]
+      restore: "UI: Restore"
+      note: "Retencja 7 dni"
+
     devices:
       - /dev/dri:/dev/dri
 
@@ -73,6 +81,7 @@ services:
     restart: always
     security_opt:
       - no-new-privileges:true
+    x-backup: { strategy: none }
     devices:
       - /dev/dri:/dev/dri
     volumes:
@@ -88,6 +97,7 @@ services:
     restart: always
     security_opt:
       - no-new-privileges:true
+    x-backup: { strategy: none }
     healthcheck:
       test: redis-cli ping | grep -q PONG || exit 1
 
@@ -97,6 +107,7 @@ services:
     restart: always
     security_opt:
       - no-new-privileges:true
+    x-backup: { strategy: none }
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/db_password
       POSTGRES_USER: ${DB_USERNAME:-postgres}

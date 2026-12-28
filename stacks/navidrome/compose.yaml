@@ -1,3 +1,5 @@
+name: navidrome
+
 services:
   navidrome:
     container_name: navidrome
@@ -7,7 +9,7 @@ services:
     
     x-backup:
       restore: "navidrome backup restore --backup-file <plik.db>"
-      
+
     environment:
       TZ: ${TZ:-Europe/Warsaw}
       ND_LOGLEVEL: info

@@ -57,13 +57,13 @@ services:
       BACKUP_RETENTION_DAYS: "7"
       BACKUP_STOP_DURING_BACKUP_LABEL: "couchdb"
     volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
       - couchdb_data:/backup/data:ro
       - type: volume
         source: backups
         target: /archive
         volume:
           nocopy: true
-      - /var/run/docker.sock:/var/run/docker.sock:ro
 
 networks:
   proxy:

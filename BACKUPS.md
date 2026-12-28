@@ -2,7 +2,7 @@
 
 > Plik generowany automatycznie przez GitHub Actions z `x-backup:`, `labels:` oraz `environment:` / jawnych `env_file:` w plikach `compose.yaml`. Nie edytuj ręcznie.
 
-Usługi z backupem: **9** | `strategy: none`: **2** | Bez deklaracji: **18**
+Usługi z backupem: **9** | `strategy: none`: **9** | Bez deklaracji: **11**
 
 | Stack / Usługa | Strategia | Harmonogram | Cel / Zakres | Retencja | Odtwarzanie | Uwagi |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -20,28 +20,28 @@ Usługi z backupem: **9** | `strategy: none`: **2** | Bez deklaracji: **18**
 
 - [`backrest`](stacks/backrest/compose.yaml) — `backrest`
 - [`backrest-test`](stacks/backrest-test/compose.yaml) — `backrest-test`
-- [`doco-cd`](doco-cd/compose.yaml) — `doco-cd`
-- [`dozzle`](stacks/dozzle/compose.yaml) — `dozzle`
 - [`forgejo`](stacks/forgejo/compose.yaml) — `forgejo`
 - [`hermes`](stacks/hermes/compose.yaml) — `docker-proxy`
-- [`homepage`](stacks/homepage/compose.yaml) — `homepage`
 - [`immich`](stacks/immich/compose.yaml) — `database`
 - [`immich`](stacks/immich/compose.yaml) — `immich-machine-learning`
 - [`immich`](stacks/immich/compose.yaml) — `immich-server`
 - [`immich`](stacks/immich/compose.yaml) — `redis`
 - [`karakeep`](stacks/karakeep/compose.yaml) — `chrome`
-- [`ofelia`](stacks/ofelia/compose.yaml) — `ofelia`
 - [`paperless`](stacks/paperless/compose.yaml) — `broker`
 - [`paperless`](stacks/paperless/compose.yaml) — `db`
-- [`ps3netsrv`](stacks/ps3netsrv/compose.yaml) — `ps3netsrv`
-- [`traefik`](stacks/traefik/compose.yaml) — `traefik`
-- [`twingate`](stacks/twingate/compose.yaml) — `connector`
 
-<details><summary>Usługi bez backupu (<code>strategy: none</code>) — 2</summary>
+<details><summary>Usługi bez backupu (<code>strategy: none</code>) — 9</summary>
 
 | Stack / Usługa | Uwagi |
 | :--- | :--- |
 | [`audiobookshelf`](stacks/audiobookshelf/compose.yaml) — `abs-agg` | — |
 | [`audiobookshelf`](stacks/audiobookshelf/compose.yaml) — `lubimyczytac-abs` | — |
+| [`doco-cd`](doco-cd/compose.yaml) — `doco-cd` | — |
+| [`dozzle`](stacks/dozzle/compose.yaml) — `dozzle` | — |
+| [`homepage`](stacks/homepage/compose.yaml) — `homepage` | — |
+| [`ofelia`](stacks/ofelia/compose.yaml) — `ofelia` | — |
+| [`ps3netsrv`](stacks/ps3netsrv/compose.yaml) — `ps3netsrv` | — |
+| [`traefik`](stacks/traefik/compose.yaml) — `traefik` | — |
+| [`twingate`](stacks/twingate/compose.yaml) — `connector` | — |
 
 </details>

@@ -5,10 +5,15 @@ services:
     image: mcuadros/ofelia:0.3.23
     container_name: ofelia
     restart: unless-stopped
+    x-backup: { strategy: none }
+
     security_opt:
       - no-new-privileges:true
+    
     command: daemon --docker
+    
     environment:
       TZ: ${TZ:-Europe/Warsaw}
+    
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro

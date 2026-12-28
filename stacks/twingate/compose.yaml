@@ -5,10 +5,14 @@ services:
     container_name: twingate-connector
     image: twingate/connector:1.98.0
     restart: unless-stopped
+    x-backup: { strategy: none }
+    
     security_opt:
       - no-new-privileges:true
+    
     env_file:
       - secrets.sops.env
+    
     environment:
       TZ: ${TZ:-Europe/Warsaw}
       TWINGATE_LOG_LEVEL: "3"

@@ -5,6 +5,7 @@ services:
     image: traefik:v3.8.3
     container_name: traefik
     restart: always
+    x-backup: { strategy: none }
 
     security_opt:
       - no-new-privileges:true

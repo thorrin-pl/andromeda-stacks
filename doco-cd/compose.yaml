@@ -3,6 +3,8 @@ services:
     image: ghcr.io/kimdre/doco-cd:0.145.1
     container_name: doco-cd
     restart: unless-stopped
+    
+    x-backup: { strategy: none }
 
     environment:
       TZ: "Europe/Warsaw"

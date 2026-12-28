@@ -6,6 +6,7 @@ services:
     image: amir20/dozzle:v11.6.4
     container_name: dozzle
     restart: unless-stopped
+    x-backup: { strategy: none }
     
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro

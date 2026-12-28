@@ -5,7 +5,7 @@ services:
     container_name: navidrome
     image: navidrome/navidrome:0.65.0
     restart: unless-stopped
-    networks: [ proxy ]
+    security_opt: [ no-new-privileges:true ]
     
     x-backup:
       restore: "navidrome backup restore --backup-file <plik.db>"
@@ -46,10 +46,11 @@ services:
         volume:
           nocopy: true  # Zapobiega kopiowaniu plików startowych z obrazu na NFS
     
+    networks: [ proxy ]
     ports:
-      - "4533:4533"   # Web UI / API (może być zamknięty w LAN jeśli tylko reverse proxy)
+      # - "4533:4533"   # Web UI / API (może być zamknięty w LAN jeśli tylko reverse proxy)
       - "4534:4534"   # DLNA/UPnP
-      - "1900:1900"   # SSDP discovery
+      - "1900:1900/udp"   # SSDP discovery
     
     
     labels:
@@ -62,7 +63,7 @@ services:
     
       homepage.group: multimedia
       homepage.name: navidrome
-      homepage.icon: navidrome
+      homepage.icon: sh-navidrome
       homepage.href: https://navidrome.${DOMAIN_NAME}
       homepage.description: Music server
 

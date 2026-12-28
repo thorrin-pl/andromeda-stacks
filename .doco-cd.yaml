@@ -1,10 +1,12 @@
 # yaml-language-server: $schema=https://doco.cd/latest/schemas/deploy.schema.json
 name: doco-cd
 working_dir: doco-cd
+webhook_filter: "^refs/heads/main$"
 compose_files:
   - compose.yaml
 ---
 working_dir: stacks/
+webhook_filter: "^refs/heads/main$"
 prune_images: true      # Prune images that are no longer in use after a deployment. If the image is still used by any other container, it won't get deleted.
 remove_orphans: true    # Remove/Prune containers/services that are not (or no longer) defined in the Compose file.
 auto_discovery:

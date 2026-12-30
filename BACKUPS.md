@@ -2,7 +2,7 @@
 
 > Plik generowany automatycznie przez GitHub Actions z `x-backup:`, `labels:` oraz `environment:` / jawnych `env_file:` w plikach `compose.yaml`. Nie edytuj ręcznie.
 
-Usługi z backupem: **10** | `strategy: none`: **17** | Bez deklaracji: **0**
+Usługi z backupem: **10** | `strategy: none`: **16** | Bez deklaracji: **0**
 
 | Stack / Usługa | Strategia | Harmonogram | Cel / Zakres | Retencja | Odtwarzanie | Uwagi |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -17,7 +17,7 @@ Usługi z backupem: **10** | `strategy: none`: **17** | Bez deklaracji: **0**
 | [`paperless`](stacks/paperless/compose.yaml)<br>`webserver` | `ofelia` | `0 0 3 * * *` | cel: `/export` | — | document_importer ../export | paperless-export: `document_exporter ../export -d -p` |
 | [`wallos`](stacks/wallos/compose.yaml)<br>`wallos` | `sidecar` | `0 3 * * *` | cel: `backups`<br>dane: `db`, `logos` | 7 dni | — | prefix: `wallos-data-` |
 
-<details><summary>Usługi bez backupu (<code>strategy: none</code>) — 17</summary>
+<details><summary>Usługi bez backupu (<code>strategy: none</code>) — 16</summary>
 
 | Stack / Usługa | Uwagi |
 | :--- | :--- |
@@ -35,7 +35,6 @@ Usługi z backupem: **10** | `strategy: none`: **17** | Bez deklaracji: **0**
 | [`ofelia`](stacks/ofelia/compose.yaml) — `ofelia` | — |
 | [`paperless`](stacks/paperless/compose.yaml) — `broker` | — |
 | [`paperless`](stacks/paperless/compose.yaml) — `db` | — |
-| [`ps3netsrv`](stacks/ps3netsrv/compose.yaml) — `ps3netsrv` | — |
 | [`traefik`](stacks/traefik/compose.yaml) — `traefik` | — |
 | [`twingate`](stacks/twingate/compose.yaml) — `connector` | — |
 

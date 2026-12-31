@@ -27,7 +27,7 @@ services:
 
   # Główny kontener Hermes Agent
   hermes-agent:
-    image: nousresearch/hermes-agent:v1.1.1
+    image: nousresearch/hermes-agent:v1.1.2
     container_name: hermes
     restart: unless-stopped
     depends_on:

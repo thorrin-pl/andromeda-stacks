@@ -1,0 +1,40 @@
+name: Update REPO_CONTEXT.md
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "stacks/**"
+      - "doco-cd/**"
+      - ".doco-cd.yaml"
+      - ".doco-cd.yml"
+      - ".github/dependabot.yml"
+      - "scripts/gen-repo-context.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-context:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+
+      - name: Uruchom generator REPO_CONTEXT.md
+        run: python3 scripts/gen-repo-context.py
+
+      - name: Zatwierdź i wypchnij zmiany (jeśli plik się zmienił)
+        run: |
+          if git diff --quiet -- REPO_CONTEXT.md && [ -z "$(git status --porcelain REPO_CONTEXT.md)" ]; then
+            echo "Brak zmian w REPO_CONTEXT.md — pomijam commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add REPO_CONTEXT.md
+          git commit -m "chore(docs): update REPO_CONTEXT.md [skip ci]"
+          git push

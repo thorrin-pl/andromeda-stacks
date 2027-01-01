@@ -2,7 +2,7 @@
 
 > Plik generowany automatycznie przez GitHub Actions z `x-backup:`, `labels:` oraz `environment:` / jawnych `env_file:` w plikach `compose.yaml`. Nie edytuj ręcznie.
 
-Usługi z backupem: **10** | `strategy: none`: **16** | Bez deklaracji: **0**
+Usługi z backupem: **11** | `strategy: none`: **17** | Bez deklaracji: **0**
 
 | Stack / Usługa | Strategia | Harmonogram | Cel / Zakres | Retencja | Odtwarzanie | Uwagi |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -15,9 +15,16 @@ Usługi z backupem: **10** | `strategy: none`: **16** | Bez deklaracji: **0**
 | [`karakeep`](stacks/karakeep/compose.yaml)<br>`web` | `sidecar` | `0 3 * * *` | cel: `backups`<br>dane: `data` | 7 dni | — | prefix: `karakeep-data-` |
 | [`navidrome`](stacks/navidrome/compose.yaml)<br>`navidrome` | `builtin-env` | `0 3 * * *` | cel: `/backups` | 7 kopii | navidrome backup restore --backup-file <plik.db> | — |
 | [`paperless`](stacks/paperless/compose.yaml)<br>`webserver` | `ofelia` | `0 0 3 * * *` | cel: `/export` | — | document_importer ../export | paperless-export: `document_exporter ../export -d -p` |
+| [`seerr`](stacks/seerr/compose.yaml)<br>`seerr` | `sidecar` | `0 3 * * *` | cel: `backups`<br>dane: `config` | 7 dni | Zatrzymaj kontener seerr i rozpakuj zawartość /backup/config z archiwum tar.gz do wolumenu seerr_config | prefix: `seerr-config-` |
 | [`wallos`](stacks/wallos/compose.yaml)<br>`wallos` | `sidecar` | `0 3 * * *` | cel: `backups`<br>dane: `db`, `logos` | 7 dni | — | prefix: `wallos-data-` |
 
-<details><summary>Usługi bez backupu (<code>strategy: none</code>) — 16</summary>
+## Pozostałe zadania cykliczne (Ofelia)
+
+| Stack / Usługa | Harmonogram | Polecenie |
+| :--- | :--- | :--- |
+| [`seedbox-sync`](stacks/seedbox-sync/compose.yaml)<br>`seedbox-sync` | `0 */10 * * * *` | — |
+
+<details><summary>Usługi bez backupu (<code>strategy: none</code>) — 17</summary>
 
 | Stack / Usługa | Uwagi |
 | :--- | :--- |
@@ -35,6 +42,7 @@ Usługi z backupem: **10** | `strategy: none`: **16** | Bez deklaracji: **0**
 | [`ofelia`](stacks/ofelia/compose.yaml) — `ofelia` | — |
 | [`paperless`](stacks/paperless/compose.yaml) — `broker` | — |
 | [`paperless`](stacks/paperless/compose.yaml) — `db` | — |
+| [`seedbox-sync`](stacks/seedbox-sync/compose.yaml) — `seedbox-sync` | — |
 | [`traefik`](stacks/traefik/compose.yaml) — `traefik` | — |
 | [`twingate`](stacks/twingate/compose.yaml) — `connector` | — |
 

@@ -2016,7 +2016,7 @@ name: seerr
 services:
   seerr:
     container_name: seerr
-    image: ghcr.io/seerr-team/seerr:3.5.2
+    image: ghcr.io/seerr-team/seerr:v3.5.2
     restart: unless-stopped
     init: true
     security_opt: [ no-new-privileges:true ]

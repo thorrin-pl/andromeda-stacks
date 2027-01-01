@@ -2020,30 +2020,33 @@ services:
     image: rclone/rclone:1.76
     container_name: seedbox-sync
     restart: "no"
-    security_opt:
-      - no-new-privileges:true
+    security_opt: [ no-new-privileges:true ]
+    env_file: [ secrets.sops.env ]
+    entrypoint: ["/bin/sh", "/usr/local/bin/sync.sh"]
+    
+    x-backup:
+      strategy: none
+    
     environment:
       TZ: ${TZ:-Europe/Warsaw}
-      SEEDBOX_HOST: "<HOST_ULTRA_CC>"
-      SEEDBOX_USER: "<USER_ULTRA_CC>"
-      SEEDBOX_PORT: "22"
-    entrypoint: ["/bin/sh", "/usr/local/bin/sync.sh"]
+    
     volumes:
       - ./sync.sh:/usr/local/bin/sync.sh:ro
-      - ./known_hosts:/etc/rclone/known_hosts:ro
       - type: volume
         source: video
         target: /video
         volume:
           nocopy: true
+    
     secrets:
       - seedbox_ssh_key
+      - seedbox_known_hosts
       - jellyfin_api_key
+    
     networks:
       - default   # wyjście SFTP do Ultra.cc
       - proxy     # lokalny POST http://jellyfin:8096/Library/Refresh
-    x-backup:
-      strategy: none
+    
     labels:
       ofelia.enabled: "true"
       ofelia.job-run.seedbox-sync.schedule: "0 */10 * * * *"
@@ -2053,6 +2056,8 @@ services:
 secrets:
   seedbox_ssh_key:
     file: ./seedbox_ssh_key.sops.secret
+  seedbox_known_hosts:
+    file: ./known_hosts.sops.secret
   jellyfin_api_key:
     file: ./jellyfin_api_key.sops.secret
 
@@ -2078,7 +2083,7 @@ set -eu
 
 # Nazwy muszą się zgadzać między ~/nas-sync/<kat> na seedboxie
 # oraz /volume1/video/downloads/staging/<kat> i /volume1/video/library/<kat> na hyperionie
-CATEGORIES="movies movies_kids"
+CATEGORIES="movies movies_kids tv_series tv_series_kids"
 REMOTE_BASE="nas-sync"
 STAGING_BASE="/video/downloads/staging"
 LIBRARY_BASE="/video/library"
@@ -2091,7 +2096,7 @@ export RCLONE_CONFIG_SEEDBOX_HOST="${SEEDBOX_HOST}"
 export RCLONE_CONFIG_SEEDBOX_USER="${SEEDBOX_USER}"
 export RCLONE_CONFIG_SEEDBOX_PORT="${SEEDBOX_PORT:-22}"
 export RCLONE_CONFIG_SEEDBOX_KEY_FILE="/run/secrets/seedbox_ssh_key"
-export RCLONE_CONFIG_SEEDBOX_KNOWN_HOSTS_FILE="/etc/rclone/known_hosts"
+export RCLONE_CONFIG_SEEDBOX_KNOWN_HOSTS_FILE="/run/secrets/seedbox_known_hosts"
 
 MOVED_COUNT=0
 FINAL_RC=0

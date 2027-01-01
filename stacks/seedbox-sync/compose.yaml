@@ -1,0 +1,55 @@
+name: seedbox-sync
+
+services:
+  seedbox-sync:
+    image: rclone/rclone:<TAG>
+    container_name: seedbox-sync
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      SEEDBOX_HOST: "<HOST_ULTRA_CC>"
+      SEEDBOX_USER: "<USER_ULTRA_CC>"
+      SEEDBOX_PORT: "22"
+    entrypoint: ["/bin/sh", "/usr/local/bin/sync.sh"]
+    volumes:
+      - ./sync.sh:/usr/local/bin/sync.sh:ro
+      - ./known_hosts:/etc/rclone/known_hosts:ro
+      - type: volume
+        source: video
+        target: /video
+        volume:
+          nocopy: true
+    secrets:
+      - seedbox_ssh_key
+      - jellyfin_api_key
+    networks:
+      - default   # wyjście SFTP do Ultra.cc
+      - proxy     # lokalny POST http://jellyfin:8096/Library/Refresh
+    x-backup:
+      strategy: none
+    labels:
+      ofelia.enabled: "true"
+      ofelia.job-run.seedbox-sync.schedule: "0 */10 * * * *"
+      ofelia.job-run.seedbox-sync.container: "seedbox-sync"
+      ofelia.job-run.seedbox-sync.no-overlap: "true"
+
+secrets:
+  seedbox_ssh_key:
+    file: ./seedbox_ssh_key.sops.secret
+  jellyfin_api_key:
+    file: ./jellyfin_api_key.sops.secret
+
+networks:
+  default:
+  proxy:
+    external: true
+
+volumes:
+  video:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/video"

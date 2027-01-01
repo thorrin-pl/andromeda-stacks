@@ -33,6 +33,7 @@ Pliki zaszyfrowane (SOPS / Ansible Vault) oraz sekrety są celowo pomijane.
 - `stacks/navidrome/compose.yaml`
 - `stacks/ofelia/compose.yaml`
 - `stacks/paperless/compose.yaml`
+- `stacks/seerr/compose.yaml`
 - `stacks/traefik/compose.yaml`
 - `stacks/twingate/compose.yaml`
 - `stacks/wallos/compose.yaml`
@@ -2005,6 +2006,87 @@ volumes:
       type: "nfs"
       o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
       device: ":/volume1/consume/documents"
+```
+
+## `stacks/seerr/compose.yaml`
+
+```yaml
+name: seerr
+
+services:
+  seerr:
+    container_name: seerr
+    image: ghcr.io/seerr-team/seerr:3.5.2
+    restart: unless-stopped
+    init: true
+    security_opt: [ no-new-privileges:true ]
+    
+    x-backup:
+      strategy: sidecar
+      includes: [config]
+      restore: "Zatrzymaj kontener seerr i rozpakuj zawartość /backup/config z archiwum tar.gz do wolumenu seerr_config"
+    
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      LOG_LEVEL: info
+    
+    volumes:
+      - config:/app/config
+    
+    networks:
+      - default   # wyjście HTTPS na API Radarr/Sonarr na seedboxie
+      - proxy     # Traefik oraz lokalne API http://jellyfin:8096
+    
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.seerr.rule: Host(`seerr.${DOMAIN_NAME}`)
+      traefik.http.routers.seerr.entrypoints: websecure
+      traefik.http.routers.seerr.tls.certresolver: letsencrypt
+      traefik.http.services.seerr.loadbalancer.server.port: 5055
+
+      homepage.group: multimedia
+      homepage.name: Seerr
+      homepage.icon: sh-seerr
+      homepage.href: https://seerr.${DOMAIN_NAME}
+      homepage.description: Media requests
+
+      docker-volume-backup.stop-during-backup: "seerr"
+
+  backup:
+    image: offen/docker-volume-backup:v2
+    container_name: seerr-backup
+    restart: unless-stopped
+    security_opt: [ no-new-privileges:true ]
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+      BACKUP_CRON_EXPRESSION: "0 3 * * *"
+      BACKUP_FILENAME: "seerr-config-%Y-%m-%dT%H-%M-%S.tar.gz"
+      BACKUP_PRUNING_PREFIX: "seerr-config-"
+      BACKUP_RETENTION_DAYS: "7"
+      BACKUP_STOP_DURING_BACKUP_LABEL: "seerr"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - config:/backup/config:ro
+      - type: volume
+        source: backups
+        target: /archive
+        volume:
+          nocopy: true
+
+networks:
+  default:
+  proxy:
+    external: true
+
+volumes:
+  config:
+  backups:
+    driver: local
+    driver_opts:
+      type: "nfs"
+      o: "addr=10.10.10.1,rw,nfsvers=4.2,noatime,nodiratime,nconnect=8,hard"
+      device: ":/volume1/Backup/apps-docker/seerr"
 ```
 
 ## `stacks/traefik/compose.yaml`

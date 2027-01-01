@@ -3,7 +3,7 @@ set -eu
 
 # Nazwy muszą się zgadzać między ~/nas-sync/<kat> na seedboxie
 # oraz /volume1/video/downloads/staging/<kat> i /volume1/video/library/<kat> na hyperionie
-CATEGORIES="movies movies_kids"
+CATEGORIES="movies movies_kids tv_series tv_series_kids"
 REMOTE_BASE="nas-sync"
 STAGING_BASE="/video/downloads/staging"
 LIBRARY_BASE="/video/library"

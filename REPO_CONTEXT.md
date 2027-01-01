@@ -2017,7 +2017,7 @@ name: seedbox-sync
 
 services:
   seedbox-sync:
-    image: rclone/rclone:<TAG>
+    image: rclone/rclone:1.76
     container_name: seedbox-sync
     restart: "no"
     security_opt:
